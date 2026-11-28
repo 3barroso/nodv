@@ -50,6 +50,6 @@ class Admin::ResourcesController < Admin::BaseController
     end
 
     def resource_params
-      params.require(:resource).permit(:name, :description, :status, :author_id, audience_type_ids: [])
+      params.require(:resource).permit(:name, :summary, :description, :status, :author_id, audience_type_ids: [])
     end
 end

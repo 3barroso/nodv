@@ -31,6 +31,7 @@ RSpec.describe 'Phases', type: :request do
       expect(response.body).to include(resource_path(parent_resource), resource_path(sub_resource), resource_path(second_sub_resource))
 
       document = Nokogiri::HTML(response.body)
+      expect(document.at_css('button[aria-label="Collapse all"]')&.text).to include('Collapse all')
       expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(Phase.count)
       expect(document.at_css("h2 a[href='#{phase_path(first_phase)}']")&.text).to eq(first_phase.name)
     end

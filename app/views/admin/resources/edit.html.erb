@@ -23,6 +23,11 @@
       </div>
 
       <div>
+        <%= form.label :summary, class: "block text-sm font-medium text-slate-700", for: "admin_resource_summary" %>
+        <%= form.text_field :summary, id: "admin_resource_summary", class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
+      </div>
+
+      <div>
         <%= form.label :status, class: "block text-sm font-medium text-slate-700", for: "admin_resource_status" %>
         <%= form.select :status, Resource.statuses.keys.map { |value| [value.titleize, value] }, {}, id: "admin_resource_status", class: "mt-1 block rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
       </div>
