@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
 
-  get "timeline", to: "phases#index", as: :timeline
+  get "mindset", to: "phases#index", as: :mindset
   resources :phases, only: [ :index, :show ]
   resources :resources, only: [ :index, :show ]
 

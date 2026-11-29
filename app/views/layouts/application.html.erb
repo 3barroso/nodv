@@ -41,7 +41,8 @@
     </div>
 
     <nav>
-      <%= link_to "Timeline", root_path %>
+      <%= link_to "Home", root_path %>
+      <%= link_to "Mindsets", phases_path %>
       <%= link_to "Resources", resources_path if !authenticated? %>
       <% if authenticated? %>
         <%= link_to "Resources (Public)", resources_path %>
