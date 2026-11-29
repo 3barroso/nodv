@@ -9,6 +9,8 @@ RSpec.describe 'Admin::Resources', type: :request do
     it 'shows available audience types and marks the resource audience selection' do
       owner = create(:user, email: 'resource-owner@example.com')
       resource = create(:resource, author: owner.authors.first)
+      phase = create(:phase, name: 'Resource Phase')
+      create(:phase_resource, resource: resource, phase: phase)
       audience_type = create(:audience_type, name: 'Researchers')
       create(:resource_audience_type, resource: resource, audience_type: audience_type)
       allow_any_instance_of(Admin::ResourcesController).to receive(:current_user).and_return(owner)
@@ -19,10 +21,32 @@ RSpec.describe 'Admin::Resources', type: :request do
       expect(response.body).to include('Audience types', audience_type.name)
       expect(response.body).to include('name="resource[audience_type_ids][]"')
       expect(response.body).to include('selected="selected"')
+      expect(response.body).to include('Associated phases', 'Choose a phase and optionally a sub-phase')
+      expect(response.body).to include('Selected phases', phase.name, 'Remove')
+      expect(response.body).to include('id="resource_phase_parent_id"')
+      expect(response.body).to include('id="resource_phase_sub_phase_id"')
+      phase_input = Nokogiri::HTML(response.body).at_css("input[name='resource[phase_ids][]'][value='#{phase.id}']")
+      expect(phase_input).to be_present
     end
   end
 
   describe 'PATCH /admin/resources/:id' do
+    it 'replaces the resource phase associations with the selected phases' do
+      owner = create(:user, email: 'resource-phase-update@example.com')
+      resource = create(:resource, author: owner.authors.first)
+      old_phase = create(:phase, name: 'Old Phase')
+      new_phase = create(:phase, name: 'New Phase')
+      create(:phase_resource, resource: resource, phase: old_phase)
+      allow_any_instance_of(Admin::ResourcesController).to receive(:current_user).and_return(owner)
+
+      patch admin_resource_path(resource), params: {
+        resource: { phase_ids: [ new_phase.id ] }
+      }
+
+      expect(response).to redirect_to(admin_resources_path)
+      expect(resource.reload.phases).to contain_exactly(new_phase)
+    end
+
     it 'associates multiple selected audience types with the resource' do
       owner = create(:user, email: 'resource-owner-update@example.com')
       resource = create(:resource, author: owner.authors.first)
