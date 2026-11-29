@@ -83,6 +83,6 @@ class Admin::PhasesController < Admin::BaseController
   private
 
   def phase_params
-    params.require(:phase).permit(:name, :description, :parent_id)
+    params.require(:phase).permit(:name, :description, :summary, :parent_id)
   end
 end
