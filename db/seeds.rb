@@ -31,16 +31,6 @@ users_data.each do |user_data|
   end
 
   users[email] = user
-
-  # Create authors for this user
-  user_data[:authors].each_with_index do |pen_name, index|
-    author = user.authors.find_or_create_by!(pen_name: pen_name) do |a|
-      a.primary = (index == 0) # First author is primary
-      a.information = "Author bio for #{pen_name}"
-    end
-  end
-
-  puts "  ✓ Created user: #{email} with #{user_data[:authors].length} author(s)"
 end
 
 # ==============================================================================
@@ -71,6 +61,7 @@ existing_user_requests = users_data.map do |user_data|
     last_name: request_data[:last_name],
     purpose: request_data[:purpose],
     reason: request_data[:reason],
+    submitted: request_data[:submitted],
     reviewed: request_data[:reviewed],
     approved: request_data[:approved],
     review_confirmed_at: request_data[:review_confirmed_at],
@@ -79,6 +70,19 @@ existing_user_requests = users_data.map do |user_data|
   )
   request.save!(validate: false)
   request
+end
+
+users_data.each do |user_data|
+  user = users[user_data[:email]]
+
+  user_data[:authors].each_with_index do |pen_name, index|
+    user.authors.find_or_create_by!(pen_name: pen_name) do |author|
+      author.primary = (index == 0)
+      author.information = "Author bio for #{pen_name}"
+    end
+  end
+
+  puts "  ✓ Created user: #{user_data[:email]} with #{user_data[:authors].length} author(s)"
 end
 
 additional_requests = [
@@ -303,8 +307,6 @@ users.each do |email, user|
       resource_name = "#{resource_names[i % resource_names.length]}"
       resource_summary = "#{resource_summaries[i % resource_summaries.length]}"
       sample_markdown = <<~MD
-        ## #{resource_name}
-
         **Overview**
 
         A comprehensive resource created by _#{author.pen_name}_ covering important information and guidance.

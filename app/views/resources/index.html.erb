@@ -1,6 +1,6 @@
 <section class="mx-auto max-w-7xl space-y-8">
 	<header class="border-b border-slate-200 pb-5">
-		<h1 class="text-3xl font-bold text-slate-900">Public resources</h1>
+		<h1 class="text-3xl font-bold text-slate-900">Resources</h1>
 		<p class="mt-2 text-sm text-slate-600">Browse published resources by phase and audience.</p>
 	</header>
 
@@ -26,12 +26,15 @@
 				<%= link_to "Clear", resources_path, class: "inline-flex items-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
 			</div>
 		<% end %>
+    <div class="mt-4 text-sm text-slate-500">
+      <span><%= @resources.size %> found</span>
+    </div>
 	</section>
 
 	<section aria-label="Published resources">
 		<div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
 			<h2 class="text-xl font-semibold text-slate-900">Resources</h2>
-			<span class="text-sm text-slate-500"><%= @resources.size %> found</span>
+			
 		</div>
 
 		<% if @resources.any? %>
@@ -39,7 +42,8 @@
 				<% @resources.each do |resource| %>
 					<li class="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
 						<div class="min-w-0">
-							<h3 class="text-lg font-semibold text-slate-900"><%= resource.name %></h3>
+							<h3 class="text-lg font-semibold text-slate-900"><%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %></h3>
+              <p class="mt-1 text-sm text-slate-600"><%= resource.summary.presence || "No summary available." %></p>
 							<p class="mt-1 text-sm text-slate-600">
 								<span class="font-medium text-slate-700">Phase:</span>
 								<% if resource.phases.any? %>
@@ -48,9 +52,11 @@
 									Not assigned
 								<% end %>
 							</p>
-              <p class="text-sm text-gray-500"><%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %></p>
-						</div>
-						<%= link_to "View resource", resource_path(resource), class: "inline-flex shrink-0 items-center rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+              <p class="text-sm text-gray-500">
+                <span class="font-medium text-slate-700">Audience:</span>
+                <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
+              </p>
+            </div>
 					</li>
 				<% end %>
 			</ul>
