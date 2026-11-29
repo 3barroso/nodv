@@ -21,11 +21,11 @@ class PhasesController < ApplicationController
 
   def show
     @phase = Phase.includes(
-      phase_resources: :resource,
-      sub_phases: { phase_resources: :resource }
+      resources: :audience_types,
+      sub_phases: { resources: :audience_types }
     ).find(params[:id])
 
-    @sub_phases = @phase.sub_phases.order(:position)
-    @phase_resources = @phase.resources.order(:name)
+    @sub_phases = @phase.sub_phases.includes(resources: :audience_types).order(:position)
+    @phase_resources = @phase.resources.includes(:audience_types).order(:name)
   end
 end

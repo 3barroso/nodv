@@ -53,6 +53,10 @@
                 <% if resource.summary.present? %>
                   <div class="mt-1 text-sm text-slate-500"><%= resource.summary %></div>
                 <% end %>
+                <p class="mt-1 text-sm text-gray-500">
+                  <span class="font-medium text-slate-700">Audience:</span>
+                  <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
+                </p>
               </div>
             </li>
           <% end %>
@@ -74,7 +78,7 @@
 
       <div class="mt-6 space-y-6">
         <% @sub_phases.each do |sub_phase| %>
-          <% sub_phase_resources = sub_phase.resources.order(:name) %>
+          <% sub_phase_resources = sub_phase.resources.sort_by(&:name) %>
           <article class="rounded-xl border border-slate-200 bg-slate-50 p-5" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub_phase.name %>">
             <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div>
@@ -105,6 +109,10 @@
                         <% if resource.summary.present? %>
                           <div class="mt-1 text-sm text-slate-500"><%= resource.summary %></div>
                         <% end %>
+                        <p class="mt-1 text-sm text-gray-500">
+                          <span class="font-medium text-slate-700">Audience:</span>
+                          <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
+                        </p>
                       </div>
                     </li>
                   <% end %>
