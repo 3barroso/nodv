@@ -50,11 +50,7 @@ class Admin::UsersController < Admin::BaseController
   private
 
     def set_user
-      if current_user.admin?
-        @user = User.find(params[:id])
-      else
-        @user = current_user
-      end
+      @user = User.find(params[:id])
     end
 
     def authorize_profile_access

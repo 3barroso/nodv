@@ -61,4 +61,49 @@ RSpec.describe 'Resources', type: :request do
       expect(phase_options.map { |option| option["value"] }).not_to include(sub_phase.id.to_s)
     end
   end
+
+  describe 'GET /resources/:id' do
+    it 'shows a published resource to an unauthenticated visitor' do
+      owner = create(:user, email: 'published-resource-owner@example.com')
+      resource = create(:resource, name: 'Public resource', status: :published, author: owner.authors.first)
+
+      get resource_path(resource)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(resource.name)
+    end
+
+    it 'redirects an unauthenticated visitor for a draft resource' do
+      owner = create(:user, email: 'draft-resource-owner@example.com')
+      resource = create(:resource, name: 'Private draft', status: :draft, author: owner.authors.first)
+
+      get resource_path(resource)
+
+      expect(response).to redirect_to(resources_path)
+      expect(flash[:alert]).to eq('Resource not found.')
+    end
+
+    it 'allows the owning user to view a draft resource' do
+      owner = create(:user, email: 'draft-resource-viewer@example.com', password: 'password123')
+      resource = create(:resource, name: 'Owner draft', status: :draft, author: owner.authors.first)
+      post session_path, params: { email: owner.email, password: 'password123' }
+
+      get resource_path(resource)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(resource.name)
+    end
+
+    it 'allows an admin to view an archived resource' do
+      owner = create(:user, email: 'archived-resource-owner@example.com')
+      admin = create(:user, admin: true, email: 'archived-resource-admin@example.com', password: 'password123')
+      resource = create(:resource, name: 'Archived resource', status: :archived, author: owner.authors.first)
+      post session_path, params: { email: admin.email, password: 'password123' }
+
+      get resource_path(resource)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(resource.name)
+    end
+  end
 end

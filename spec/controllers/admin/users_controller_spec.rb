@@ -1,41 +1,50 @@
 require 'rails_helper'
 
-RSpec.describe Admin::UsersController, type: :controller do
-  describe 'GET #show' do
-    let(:user) { create(:user, email: 'owner@example.com', password: 'password') }
+RSpec.describe 'Admin::Users', type: :request do
+  def sign_in(user)
+    post session_path, params: { email: user.email, password: 'password123' }
+  end
 
-    before do
-      allow(controller).to receive(:current_user).and_return(user)
-      allow(controller).to receive(:require_authentication).and_return(true)
-    end
-
-    it 'assigns author and resource counts for the user profile' do
+  describe 'GET /admin/users/:id' do
+    it 'renders the current user profile with author and resource counts' do
+      user = create(:user, email: 'profile-owner@example.com', password: 'password123')
       author = user.authors.first
-      author.update!(pen_name: 'Author One') if author.pen_name.blank?
+      author.update!(pen_name: 'Author One')
       create(:resource, author: author, name: 'First Resource', status: :published)
       create(:resource, author: author, name: 'Second Resource', status: :draft)
+      sign_in(user)
 
-      get :show, params: { id: user.id }
+      get admin_user_path(user)
 
-      expect(controller.instance_variable_get(:@author_count)).to eq(1)
-      expect(controller.instance_variable_get(:@resource_count)).to eq(2)
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('User profile', 'Authors', 'Resources', '2')
+      expect(response.body).to include('Author One')
+      expect(response.body).to include('2 resources')
+    end
+
+    it 'does not allow a regular user to view another profile' do
+      viewer = create(:user, email: 'profile-viewer@example.com', password: 'password123')
+      other = create(:user, email: 'profile-other@example.com', password: 'password123')
+      sign_in(viewer)
+
+      get admin_user_path(other)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq('Access Denied.')
     end
   end
 
-  describe 'PATCH #update' do
-    let(:user) { create(:user, email: 'owner@example.com', password: 'password') }
+  describe 'PATCH /admin/users/:id' do
+    it 'updates the current user profile' do
+      user = create(:user, email: 'profile-update@example.com', password: 'password123')
+      sign_in(user)
 
-    before do
-      allow(controller).to receive(:current_user).and_return(user)
-      allow(controller).to receive(:require_authentication).and_return(true)
-    end
+      patch admin_user_path(user), params: {
+        user: { email: 'updated-profile@example.com' }
+      }
 
-    it 'updates the user profile information for the current user' do
-      patch :update, params: { id: user.id, user: { email: 'updated@example.com' } }
-
-      expect(user.reload.email).to eq('updated@example.com')
-      expect(response).to have_http_status(:redirect)
+      expect(response).to redirect_to(admin_user_path(user))
+      expect(user.reload.email).to eq('updated-profile@example.com')
     end
   end
 end

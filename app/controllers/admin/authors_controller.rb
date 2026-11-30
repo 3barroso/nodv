@@ -57,7 +57,7 @@ class Admin::AuthorsController < Admin::BaseController
     end
 
     def ensure_author_access
-      unless @author.manageable_by?(current_user)
+      unless @author&.manageable_by?(current_user)
         redirect_to root_path, alert: "Access Denied."
       end
     end

@@ -1,15 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe 'Admin::Phases', type: :request do
-  before do
-    allow_any_instance_of(ApplicationController).to receive(:require_authentication).and_return(true)
-  end
-
   describe 'GET /admin/phases/:id/edit' do
     it 'renders the phase edit form without a CSP that blocks eval' do
-      admin = create(:user, admin: true, email: 'phase-editor@example.com')
+      admin = create(:user, admin: true, email: 'phase-editor@example.com', password: 'password123')
+      post session_path, params: { email: admin.email, password: 'password123' }
       phase = create(:phase, name: 'Editable Phase')
-      allow_any_instance_of(Admin::PhasesController).to receive(:current_user).and_return(admin)
 
       get edit_admin_phase_path(phase)
 
@@ -22,6 +18,37 @@ RSpec.describe 'Admin::Phases', type: :request do
         expect(document.at_css("label[for='#{control_id}']")).to be_present
         expect(document.at_css("##{control_id}")).to be_present
       end
+    end
+  end
+
+  describe 'authorization' do
+    it 'redirects unauthenticated users to sign in' do
+      phase = create(:phase, name: 'Protected Phase')
+
+      get edit_admin_phase_path(phase)
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it 'redirects authenticated non-admin users to the root page' do
+      user = create(:user, email: 'phase-user@example.com', password: 'password123')
+      post session_path, params: { email: user.email, password: 'password123' }
+      phase = create(:phase, name: 'Protected Phase')
+
+      get edit_admin_phase_path(phase)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq('Access denied. Admins only.')
+    end
+
+    it 'allows an admin to edit a phase' do
+      admin = create(:user, admin: true, email: 'phase-admin@example.com', password: 'password123')
+      post session_path, params: { email: admin.email, password: 'password123' }
+      phase = create(:phase, name: 'Editable Phase')
+
+      get edit_admin_phase_path(phase)
+
+      expect(response).to have_http_status(:ok)
     end
   end
 end
