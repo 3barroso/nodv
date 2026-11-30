@@ -3,7 +3,7 @@
 
 # Create Audience Type objects
 puts "~~~~~~ Creating Audience Type Objects ~~~~~~"
-[ 'Family', 'Friend', 'Self', 'Case Manager' ].each do |type|
+[ 'Family', 'Friend', 'Me', 'Expert' ].each do |type|
   AudienceType.find_or_create_by!(name: type)
 end
 
@@ -31,16 +31,6 @@ users_data.each do |user_data|
   end
 
   users[email] = user
-
-  # Create authors for this user
-  user_data[:authors].each_with_index do |pen_name, index|
-    author = user.authors.find_or_create_by!(pen_name: pen_name) do |a|
-      a.primary = (index == 0) # First author is primary
-      a.information = "Author bio for #{pen_name}"
-    end
-  end
-
-  puts "  ✓ Created user: #{email} with #{user_data[:authors].length} author(s)"
 end
 
 # ==============================================================================
@@ -71,6 +61,7 @@ existing_user_requests = users_data.map do |user_data|
     last_name: request_data[:last_name],
     purpose: request_data[:purpose],
     reason: request_data[:reason],
+    submitted: request_data[:submitted],
     reviewed: request_data[:reviewed],
     approved: request_data[:approved],
     review_confirmed_at: request_data[:review_confirmed_at],
@@ -81,12 +72,25 @@ existing_user_requests = users_data.map do |user_data|
   request
 end
 
+users_data.each do |user_data|
+  user = users[user_data[:email]]
+
+  user_data[:authors].each_with_index do |pen_name, index|
+    user.authors.find_or_create_by!(pen_name: pen_name) do |author|
+      author.primary = (index == 0)
+      author.information = "Author bio for #{pen_name}"
+    end
+  end
+
+  puts "  ✓ Created user: #{user_data[:email]} with #{user_data[:authors].length} author(s)"
+end
+
 additional_requests = [
   {
     email: "niara@example.com",
     password: "password123",
     password_confirmation: "password123",
-    first_name: "Niara",
+    first_name: "Nia",
     last_name: "Lopez",
     purpose: "Access the resource library",
     reason: "I need to review materials for my case load.",
@@ -106,7 +110,7 @@ additional_requests = [
     email: "talia@example.com",
     password: "password123",
     password_confirmation: "password123",
-    first_name: "Talia",
+    first_name: "Tia",
     last_name: "Brooks",
     purpose: "Review and contribute content",
     reason: "I need to help prepare educational resources.",
@@ -159,85 +163,85 @@ puts "~~~~~~ Creating Phases and Sub-Phases ~~~~~~"
 phase_data = [
   {
     name: "Foundation",
-    description: "Building the foundational knowledge and skills",
+    summary: "Building the foundational knowledge and skills",
     sub_phases: [
-      { name: "Introduction", description: "Getting started with basics" },
-      { name: "Core Concepts", description: "Understanding key principles" }
+      { name: "Introduction", summary: "Getting started with basics" },
+      { name: "Core Concepts", summary: "Understanding key principles" }
     ]
   },
   {
     name: "Situation Understanding",
-    description: "Evaluating current status and needs",
+    summary: "Evaluating current status and needs",
     sub_phases: [
-      { name: "Initial Assessment", description: "Baseline evaluation" },
-      { name: " Needs Analysis", description: "Identifying specific requirements" }
+      { name: "Initial Assessment", summary: "Baseline evaluation" },
+      { name: " Needs Analysis", summary: "Identifying specific requirements" }
     ]
   },
   {
     name: "Learning",
-    description: "Building knowledge and skills",
+    summary: "Building knowledge and skills",
     sub_phases: [
-      { name: "Training", description: "Formal training activities" },
-      { name: "Skill Acquisition", description: "Hands-on skill building" },
-      { name: "Knowledge Sharing", description: "Collaborative learning" }
+      { name: "Training", summary: "Formal training activities" },
+      { name: "Skill Acquisition", summary: "Hands-on skill building" },
+      { name: "Knowledge Sharing", summary: "Collaborative learning" }
     ]
   },
   {
     name: "Planning",
-    description: "Strategic planning and goal setting",
+    summary: "Strategic planning and goal setting",
     sub_phases: [
-      { name: "Goal Definition", description: "Setting clear objectives" },
-      { name: "Strategy Development", description: "Creating action plans" },
-      { name: "Resource Allocation", description: "Assigning resources and timeline" }
+      { name: "Goal Definition", summary: "Setting clear objectives" },
+      { name: "Strategy Development", summary: "Creating action plans" },
+      { name: "Resource Allocation", summary: "Assigning resources and timeline" }
     ]
   },
   {
     name: "Implementation",
-    description: "Putting plans into action",
+    summary: "Putting plans into action",
     sub_phases: [
-      { name: "Execution", description: "Executing the plan" },
-      { name: "Monitoring", description: "Tracking progress" }
+      { name: "Execution", summary: "Executing the plan" },
+      { name: "Monitoring", summary: "Tracking progress" }
     ]
   },
   {
     name: "Support",
-    description: "Providing guidance and assistance",
+    summary: "Providing guidance and assistance",
     sub_phases: [
-      { name: "Ongoing Support", description: "Regular assistance and guidance" },
-      { name: "Finding Mentors", description: "One-on-one mentoring" }
+      { name: "Ongoing Support", summary: "Regular assistance and guidance" },
+      { name: "Finding Mentors", summary: "One-on-one mentoring" }
     ]
   },
   {
     name: "Evaluation",
-    description: "Assessing outcomes and results",
+    summary: "Assessing outcomes and results",
     sub_phases: [
-      { name: "Progress Review", description: "Reviewing milestones achieved" },
-      { name: "Impact Assessment", description: "Measuring overall impact" },
-      { name: "Feedback Collection", description: "Gathering feedback for improvement" }
+      { name: "Progress Review", summary: "Reviewing milestones achieved" },
+      { name: "Impact Assessment", summary: "Measuring overall impact" },
+      { name: "Feedback Collection", summary: "Gathering feedback for improvement" }
     ]
   },
   {
     name: "Action Phases",
-    description: "Integrating learning and achievements",
+    summary: "Integrating learning and achievements",
     sub_phases: [
-      { name: "Documentation", description: "Recording lessons learned" },
-      { name: "Integration", description: "Integrating into daily practice" }
+      { name: "Documentation", summary: "Recording lessons learned" },
+      { name: "Integration", summary: "Integrating into daily practice" }
     ]
   },
   {
     name: "Sustainability",
-    description: "Ensuring long-term success",
+    summary: "Ensuring long-term success",
     sub_phases: [
-      { name: "Maintenance", description: "Maintaining progress and skills" },
-      { name: "Continuous Improvement", description: "Ongoing enhancement" }
+      { name: "Maintenance", summary: "Maintaining progress and skills" },
+      { name: "Continuous Improvement", summary: "Ongoing enhancement" }
     ]
   },
   {
     name: "Reflection & Perseverance",
-    description: "Reflecting on the journey and closing the cycle",
+    summary: "Reflecting on the journey and closing the cycle",
     sub_phases: [
-      { name: "Reflection", description: "Reflecting on experiences and growth" },
-      { name: "Continuation", description: "Living the process" }
+      { name: "Reflection", summary: "Reflecting on experiences and growth" },
+      { name: "Continuation", summary: "Living the process" }
     ]
   }
 ]
@@ -245,16 +249,14 @@ phase_data = [
 phases = {}
 phase_data.each do |phase_info|
   phase = Phase.find_or_create_by!(name: phase_info[:name]) do |p|
-    p.description = phase_info[:description]
-    p.summary = phase_info[:description].truncate(100)
+    p.summary = phase_info[:summary]
   end
   phases[phase.name] = phase
 
   # Create sub-phases
   phase_info[:sub_phases].each do |sub_info|
     sub_phase = Phase.find_or_create_by!(name: sub_info[:name], parent_id: phase.id) do |p|
-      p.description = sub_info[:description]
-      p.summary = sub_info[:description].truncate(100)
+      p.summary = sub_info[:summary]
     end
   end
 
@@ -280,7 +282,20 @@ resource_names = [
   "Resource Library Index"
 ]
 
-audience_types = AudienceType.all
+resource_summaries = [
+  "A comprehensive guide for getting started with the platform",
+  "Best practices and guidelines for optimal usage",
+  "Real-world example of successful implementation",
+  "Quick reference for common tasks and procedures",
+  "Step-by-step video tutorials for different skill levels",
+  "Interactive exercises to reinforce learning",
+  "Tools for assessing progress and understanding",
+  "Checklist for implementing new features",
+  "Frequently asked questions and answers",
+  "Index of all available resources"
+]
+
+audience_types = AudienceType.order(:id).to_a
 
 resource_count = 0
 users.each do |email, user|
@@ -289,11 +304,9 @@ users.each do |email, user|
     num_resources = rand(5..10)
 
     num_resources.times do |i|
-      resource_name = "#{resource_names[i % resource_names.length]} - #{author.pen_name}"
-
+      resource_name = "#{resource_names[i % resource_names.length]}"
+      resource_summary = "#{resource_summaries[i % resource_summaries.length]}"
       sample_markdown = <<~MD
-        ## #{resource_name}
-
         **Overview**
 
         A comprehensive resource created by _#{author.pen_name}_ covering important information and guidance.
@@ -315,7 +328,7 @@ users.each do |email, user|
         [Learn more](https://example.org)
       MD
 
-      resource = Resource.find_or_initialize_by(name: resource_name, author_id: author.id)
+      resource = Resource.find_or_initialize_by(name: resource_name, summary: resource_summary, author_id: author.id)
       # Always use a markdown description for seeded resources so rendering can be verified.
       rich_text_description = resource.rich_text_description || resource.build_rich_text_description
       rich_text_description.body = sample_markdown
@@ -330,11 +343,9 @@ users.each do |email, user|
         PhaseResource.find_or_create_by!(phase_id: phase.id, resource_id: resource.id)
       end
 
-      # Assign to random audience types
-      audience_types_to_assign = audience_types.sample(rand(1..3))
-      audience_types_to_assign.each do |audience_type|
-        ResourceAudienceType.find_or_create_by!(resource_id: resource.id, audience_type_id: audience_type.id)
-      end
+      # Rotate through audience combinations so seed runs produce repeatable selections.
+      audience_types_to_assign = audience_types.rotate(i % audience_types.length).first((i % 3) + 1)
+      resource.audience_types = audience_types_to_assign
 
       resource_count += 1
     end

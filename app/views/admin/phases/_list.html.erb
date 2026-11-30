@@ -1,7 +1,7 @@
 <div id="admin_phases_list">
   <div class="space-y-4">
     <% phases.each do |phase| %>
-      <article id="<%= dom_id(phase) %>" class="border border-gray-200 rounded-xl overflow-hidden shadow-xs">
+      <article id="<%= dom_id(phase) %>" class="border border-gray-200 rounded-xl overflow-hidden shadow-xs" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= phase.name %>">
         <div class="grid sm:grid-cols-[minmax(0,1fr)_auto] gap-4 px-4 py-4 bg-white items-center">
           <div class="flex items-start gap-3">
             <div class="order-controls hidden" data-phase-id="<%= phase.id %>">
@@ -10,7 +10,12 @@
             </div>
             <div>
               <h2 class="text-xl font-semibold text-slate-900"><%= phase.name %></h2>
-              <p class="text-sm text-gray-500"><%= pluralize(phase.resources.count, "resource") %> associated</p>
+              <div class="flex items-center gap-2">
+                <p class="text-sm text-gray-500"><%= pluralize(phase.resources.size, "resource") %> associated</p>
+                <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= phase.name %> section" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                  <span aria-hidden="true" data-phase-disclosure-target="icon" class="size-2 rotate-180 border-b-2 border-r-2 border-current transition-transform"></span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -18,6 +23,21 @@
             <%= link_to "Edit", edit_admin_phase_path(phase), class: "inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
             <%= link_to "View", phase_path(phase), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
           </div>
+        </div>
+
+        <div class="border-t border-gray-200 bg-white px-4 py-3" data-phase-disclosure-target="content">
+          <% if phase.resources.any? %>
+            <ul class="space-y-2">
+              <% phase.resources.sort_by(&:name).each do |resource| %>
+                <li class="flex items-center justify-between gap-3 rounded border border-gray-200 px-3 py-2">
+                  <span class="text-sm font-medium text-slate-900"><%= resource.name %></span>
+                  <%= link_to "Edit resource", edit_admin_resource_path(resource), class: "shrink-0 text-sm font-medium text-blue-700 hover:underline" %>
+                </li>
+              <% end %>
+            </ul>
+          <% else %>
+            <p class="text-sm text-gray-500">No resources are attached to this phase.</p>
+          <% end %>
         </div>
 
         <div class="bg-slate-50 px-4 py-3">
@@ -29,18 +49,37 @@
             <div class="mt-3">
               <ul class="ml-0 space-y-2">
                 <% phase.sub_phases.order(:position).each do |sub| %>
-                  <li id="<%= dom_id(sub) %>" class="flex items-start gap-3 px-2 py-1 bg-white rounded">
+                  <li id="<%= dom_id(sub) %>" class="flex flex-wrap items-start gap-3 px-2 py-1 bg-white rounded" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub.name %>">
                     <div class="order-controls hidden" data-phase-id="<%= sub.id %>">
                       <button data-action="move-up" class="move-up text-sm text-slate-500 hover:text-slate-900">▲</button>
                       <button data-action="move-down" class="move-down text-sm text-slate-500 hover:text-slate-900">▼</button>
                     </div>
                     <div>
                       <strong class="text-sm"><%= sub.name %></strong>
-                      <div class="text-xs text-gray-500"><%= pluralize(sub.resources.count, "resource") %></div>
+                      <div class="flex items-center gap-2">
+                        <div class="text-xs text-gray-500"><%= pluralize(sub.resources.size, "resource") %></div>
+                        <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= sub.name %> section" class="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                          <span aria-hidden="true" data-phase-disclosure-target="icon" class="size-2 rotate-180 border-b-2 border-r-2 border-current transition-transform"></span>
+                        </button>
+                      </div>
                     </div>
                     <div class="ml-auto flex gap-2">
                       <%= link_to "Edit", edit_admin_phase_path(sub), class: "inline-flex items-center rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white hover:bg-slate-700" %>
                       <%= link_to "View", phase_path(sub), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50" %>
+                    </div>
+                    <div class="basis-full" data-phase-disclosure-target="content">
+                      <% if sub.resources.any? %>
+                        <ul class="ml-7 space-y-1">
+                          <% sub.resources.sort_by(&:name).each do |resource| %>
+                            <li class="flex items-center justify-between gap-3 rounded border border-gray-200 px-3 py-2">
+                              <span class="text-sm text-slate-900"><%= resource.name %></span>
+                              <%= link_to "Edit resource", edit_admin_resource_path(resource), class: "shrink-0 text-sm font-medium text-blue-700 hover:underline" %>
+                            </li>
+                          <% end %>
+                        </ul>
+                      <% else %>
+                        <p class="ml-7 text-sm text-gray-500">No resources are attached to this sub-phase.</p>
+                      <% end %>
                     </div>
                   </li>
                 <% end %>

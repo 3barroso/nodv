@@ -41,7 +41,8 @@
     </div>
 
     <nav>
-      <%= link_to "Timeline", root_path %>
+      <%= link_to "Home", root_path %>
+      <%= link_to "Mindsets", phases_path %>
       <%= link_to "Resources", resources_path if !authenticated? %>
       <% if authenticated? %>
         <%= link_to "Resources (Public)", resources_path %>
@@ -56,10 +57,22 @@
       <% end %>
     </nav>
 
-    <div class="notice"><%= flash[:notice] %></div>
-    <div class="alert"><%= flash[:alert] %></div>
+    <% if flash[:notice].present? || flash[:alert].present? %>
+      <div class="container mx-auto mt-4 space-y-3 px-5" aria-live="polite">
+        <% if flash[:notice].present? %>
+          <div role="status" class="rounded-md border-2 border-green-400 bg-green-50 px-4 py-3 text-sm font-semibold text-green-950 shadow-xs">
+            <%= flash[:notice] %>
+          </div>
+        <% end %>
+        <% if flash[:alert].present? %>
+          <div role="alert" class="rounded-md border-2 border-red-400 bg-red-50 px-4 py-3 text-sm font-semibold text-red-950 shadow-xs">
+            <%= flash[:alert] %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
 
-    <main class="container mx-auto mt-28 px-5">
+    <main class="container mx-auto mt-15 px-5">
       <%= yield %>
     </main>
   </body>

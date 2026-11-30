@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_19_205442) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_022737) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_205442) do
     t.text "description"
     t.string "name"
     t.integer "status", default: 0, null: false
+    t.text "summary"
     t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_resources_on_author_id"
     t.index ["status"], name: "index_resources_on_status"
