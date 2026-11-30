@@ -34,6 +34,8 @@ System tests use the Ruby Playwright client, not Capybara. The shared harness in
 
 Tests live in `test/system/` and are inherited from `ApplicationSystemTestCase`. Playwright locators use Ruby methods such as `get_by_role`, `get_by_label`, `locator`, and `fill`.
 
+The browser suite covers behavior that HTTP-level RSpec requests cannot validate reliably: real sign-in navigation, phase editing and saving, Stimulus resource-phase and audience controls, Turbo Stream resource previews, phase disclosure controls, browser console/CSP errors, and the quick-exit behavior. Keep browser assertions focused on DOM and JavaScript behavior while RSpec remains the primary coverage for routing, authorization, database state, and validation.
+
 ### Run locally
 
 Install Ruby dependencies and prepare the PostgreSQL test database:
