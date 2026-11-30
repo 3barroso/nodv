@@ -1,0 +1,32 @@
+<li class="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
+  <div class="min-w-0">
+    <h3 class="text-lg font-semibold text-slate-900"><%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %></h3>
+    <p class="mt-1 text-sm text-slate-600"><%= resource.summary.presence || "No summary available." %></p>
+    <p class="mt-1 text-sm text-slate-600">
+      <span class="font-medium text-slate-700">Phase:</span>
+      <% if resource.phases.any? %>
+        <%= safe_join(resource.phases.map { |phase| link_to(phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name, phase_path(phase), class: "text-blue-700 hover:text-blue-800") }, ", ") %>
+      <% else %>
+        Not assigned
+      <% end %>
+    </p>
+    <p class="text-sm text-slate-500">
+      <span class="font-medium text-slate-700">Audience:</span>
+      <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
+    </p>
+    <% if local_assigns[:admin] %>
+      <p class="mt-1 text-sm text-slate-500"><span class="font-medium text-slate-700">Status:</span> <%= resource.status.titleize %></p>
+    <% end %>
+  </div>
+
+  <% if local_assigns[:admin] %>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <% if resource.published? || resource.manageable_by?(current_user) %>
+        <%= link_to "View", resource_path(resource), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <% end %>
+      <% if resource.manageable_by?(current_user) %>
+        <%= link_to "Edit", edit_admin_resource_path(resource), class: "inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
+      <% end %>
+    </div>
+  <% end %>
+</li>

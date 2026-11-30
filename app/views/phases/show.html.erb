@@ -4,12 +4,7 @@
       <div>
         <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Phase</p>
         <h1 class="mt-2 text-3xl font-bold text-slate-900"><%= @phase.name %></h1>
-        <% if @phase.summary.present? %>
-          <p class="mt-3 text-sm leading-6 text-slate-600"><%= @phase.summary %></p>
-        <% end %>
-        <% if @phase.description.present? %>
-          <p class="mt-3 text-sm leading-6 text-slate-600"><%= @phase.description %></p>
-        <% end %>
+        <%= render "phase_description", phase: @phase %>
       </div>
 
       <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
@@ -48,16 +43,7 @@
         <ul class="space-y-3">
           <% @phase_resources.each do |resource| %>
             <li class="flex flex-col gap-2 rounded-lg border border-slate-200 p-4">
-              <div>
-                <div class="font-medium text-slate-900"><%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %></div>
-                <% if resource.summary.present? %>
-                  <div class="mt-1 text-sm text-slate-500"><%= resource.summary %></div>
-                <% end %>
-                <p class="mt-1 text-sm text-gray-500">
-                  <span class="font-medium text-slate-700">Audience:</span>
-                  <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
-                </p>
-              </div>
+              <%= render "resource_details", resource: resource %>
             </li>
           <% end %>
         </ul>
@@ -104,16 +90,7 @@
                 <ul class="space-y-2">
                   <% sub_phase_resources.each do |resource| %>
                     <li class="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <div class="font-medium text-slate-900"><%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %></div>
-                        <% if resource.summary.present? %>
-                          <div class="mt-1 text-sm text-slate-500"><%= resource.summary %></div>
-                        <% end %>
-                        <p class="mt-1 text-sm text-gray-500">
-                          <span class="font-medium text-slate-700">Audience:</span>
-                          <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
-                        </p>
-                      </div>
+                      <%= render "resource_details", resource: resource %>
                     </li>
                   <% end %>
                 </ul>

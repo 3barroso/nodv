@@ -21,19 +21,67 @@ RSpec.describe 'Phases', type: :request do
       get phases_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body.index(first_phase.name)).to be < response.body.index(parent_resource.name)
-      expect(response.body.index(parent_resource.name)).to be < response.body.index(sub_phase.name)
-      expect(response.body.index(sub_phase.name)).to be < response.body.index(sub_resource.name)
-      expect(response.body.index(sub_resource.name)).to be < response.body.index(second_phase.name)
-      expect(response.body.index(sub_resource.name)).to be < response.body.index(second_sub_phase.name)
-      expect(response.body.index(second_sub_phase.name)).to be < response.body.index(second_sub_resource.name)
-      expect(response.body).not_to include(draft_resource.name)
+      phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list.index(first_phase.name)).to be < phase_list.index(parent_resource.name)
+      expect(phase_list.index(parent_resource.name)).to be < phase_list.index(sub_phase.name)
+      expect(phase_list.index(sub_phase.name)).to be < phase_list.index(sub_resource.name)
+      expect(phase_list.index(sub_resource.name)).to be < phase_list.index(second_phase.name)
+      expect(phase_list.index(sub_resource.name)).to be < phase_list.index(second_sub_phase.name)
+      expect(phase_list.index(second_sub_phase.name)).to be < phase_list.index(second_sub_resource.name)
+      expect(phase_list).not_to include(draft_resource.name)
       expect(response.body).to include(resource_path(parent_resource), resource_path(sub_resource), resource_path(second_sub_resource))
 
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('button[aria-label="Collapse all"]')&.text).to include('Collapse all')
       expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(Phase.count)
       expect(document.at_css("h2 a[href='#{phase_path(first_phase)}']")&.text).to eq(first_phase.name)
+    end
+
+    it 'filters by audience while showing only published resources' do
+      second_visible_phase = create(:phase, name: 'Another Visible Phase')
+      visible_phase = create(:phase, name: 'Visible Phase')
+      hidden_phase = create(:phase, name: 'Hidden Phase')
+      author = create(:user, email: 'public-phase-filter@example.com').authors.first
+      matching_audience = create(:audience_type, name: 'Matching Audience')
+      other_audience = create(:audience_type, name: 'Other Audience')
+      second_published_resource = create(:resource, name: 'Another Published Match', status: :published, author: author)
+      published_resource = create(:resource, name: 'Published Match', status: :published, author: author)
+      draft_resource = create(:resource, name: 'Draft Match', status: :draft, author: author)
+      other_audience_resource = create(:resource, name: 'Other Audience Match', status: :published, author: author)
+
+      [
+        [ second_visible_phase, second_published_resource ],
+        [ visible_phase, published_resource ],
+        [ visible_phase, draft_resource ],
+        [ hidden_phase, other_audience_resource ]
+      ].each do |phase, resource|
+        create(:phase_resource, phase: phase, resource: resource)
+      end
+      [ second_published_resource, published_resource, draft_resource ].each do |resource|
+        create(:resource_audience_type, resource: resource, audience_type: matching_audience)
+      end
+      create(:resource_audience_type, resource: other_audience_resource, audience_type: other_audience)
+
+      get phases_path, params: { audience_type_id: matching_audience.id, sort: 'name_asc' }
+
+      expect(response).to have_http_status(:ok)
+      phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list.index(second_visible_phase.name)).to be < phase_list.index(visible_phase.name)
+      expect(phase_list).to include(visible_phase.name, published_resource.name, second_published_resource.name)
+      expect(phase_list).not_to include(hidden_phase.name, draft_resource.name, other_audience_resource.name)
+      expect(response.body).to include('2 resources found')
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('select[name="phase_id"]')).to be_present
+      expect(document.at_css('select[name="audience_type_id"]')).to be_present
+      expect(document.at_css('select[name="sort"]')).to be_present
+      expect(document.at_css('select[name="resource_status"]')).to be_nil
+
+      get phases_path, params: { phase_id: visible_phase.id }
+
+      phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list).to include(visible_phase.name, published_resource.name)
+      expect(phase_list).not_to include(second_visible_phase.name, hidden_phase.name, draft_resource.name)
+      expect(response.body).to include('1 resource found')
     end
   end
 

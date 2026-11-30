@@ -2,21 +2,45 @@ class PhasesController < ApplicationController
   allow_unauthenticated_access only: %i[ index show ]
 
   def index
-    @phases = Phase.main_phases
-    @sub_phases_by_parent_id = Phase.sub_phases.order(:position).group_by(&:parent_id)
+    @phase_options = Phase.main_phases.order(:name).map { |phase| [ phase.name, phase.id ] }
+    @audience_types = AudienceType.order(:name)
+    @phase_id = Phase.main_phases.where(id: params[:phase_id]).pick(:id)&.to_s
+    @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
+    @sort = %w[ position name_asc name_desc ].include?(params[:sort]) ? params[:sort] : "position"
+
+    phases = Phase.main_phases.includes(:sub_phases)
+    phases = phases.where(id: @phase_id) if @phase_id.present?
+    @phases = ordered_phases(phases.to_a)
+
     phase_ids = @phases.flat_map do |phase|
-      [ phase.id, *@sub_phases_by_parent_id.fetch(phase.id, []).map(&:id) ]
+      [ phase.id, *phase.sub_phases.map(&:id) ]
     end
     @phase_resources_by_phase_id = if phase_ids.any?
-      PhaseResource.includes(resource: [ :resource_audience_types ])
-        .joins(:resource)
-        .where(phase_id: phase_ids, resources: { status: Resource.statuses[:published] })
-        .order("resources.name")
-        .group_by(&:phase_id)
+      phase_resources = PhaseResource.includes(resource: :audience_types)
+      phase_resources = if @audience_type_id.present?
+        phase_resources.joins(resource: :audience_types).where(audience_types: { id: @audience_type_id })
+      else
+        phase_resources.joins(:resource)
+      end
+      phase_resources.where(phase_id: phase_ids, resources: { status: Resource.statuses[:published] })
+        .order("resources.name").group_by(&:phase_id)
 
     else
       {}
     end
+
+    if @audience_type_id.present?
+      matching_phases = Phase.where(id: @phase_resources_by_phase_id.keys).pluck(:id, :parent_id)
+      matching_root_ids = matching_phases.map { |phase_id, parent_id| parent_id || phase_id }.uniq
+      @phases.select! { |phase| matching_root_ids.include?(phase.id) }
+    end
+
+    @sub_phases_by_parent_id = @phases.each_with_object({}) do |phase, sub_phases_by_parent_id|
+      sub_phases = ordered_phases(phase.sub_phases.to_a)
+      sub_phases.select! { |sub_phase| @phase_resources_by_phase_id.key?(sub_phase.id) } if @audience_type_id.present?
+      sub_phases_by_parent_id[phase.id] = sub_phases
+    end
+    @resource_count = @phase_resources_by_phase_id.values.flatten.map(&:resource_id).uniq.size
   end
 
   def show
@@ -27,5 +51,18 @@ class PhasesController < ApplicationController
 
     @sub_phases = @phase.sub_phases.includes(resources: :audience_types).order(:position)
     @phase_resources = @phase.resources.includes(:audience_types).order(:name)
+  end
+
+  private
+
+  def ordered_phases(phases)
+    case @sort
+    when "name_asc"
+      phases.sort_by(&:name)
+    when "name_desc"
+      phases.sort_by(&:name).reverse
+    else
+      phases.sort_by(&:position)
+    end
   end
 end

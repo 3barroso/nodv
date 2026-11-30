@@ -1,0 +1,32 @@
+<% status_options = local_assigns.fetch(:status_options, []) %>
+<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-label="Filter resources">
+  <%= form_with url: index_path, method: :get, class: "grid gap-4 sm:grid-cols-2 #{status_options.present? ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} lg:items-end" do %>
+    <div>
+      <%= label_tag :phase_id, "Phase", class: "mb-1 block text-sm font-medium text-slate-700" %>
+      <%= select_tag :phase_id, options_for_select([["All phases", ""]] + phase_options, selected_phase_id), class: "block w-full rounded-md border-slate-300 text-sm focus:border-blue-600 focus:ring-blue-600" %>
+    </div>
+
+    <div>
+      <%= label_tag :audience_type_id, "Audience", class: "mb-1 block text-sm font-medium text-slate-700" %>
+      <%= select_tag :audience_type_id, options_for_select([["All audiences", ""]] + audience_types.map { |audience_type| [audience_type.name, audience_type.id] }, selected_audience_type_id), class: "block w-full rounded-md border-slate-300 text-sm focus:border-blue-600 focus:ring-blue-600" %>
+    </div>
+
+    <div>
+      <%= label_tag :sort, "Order", class: "mb-1 block text-sm font-medium text-slate-700" %>
+      <%= select_tag :sort, options_for_select([["Newest first", "created_at_desc"], ["Oldest first", "created_at_asc"]], selected_sort), class: "block w-full rounded-md border-slate-300 text-sm focus:border-blue-600 focus:ring-blue-600" %>
+    </div>
+
+    <% if status_options.present? %>
+      <div>
+        <%= label_tag :status, "Status", class: "mb-1 block text-sm font-medium text-slate-700" %>
+        <%= select_tag :status, options_for_select([["All statuses", ""]] + status_options, selected_status), class: "block w-full rounded-md border-slate-300 text-sm focus:border-blue-600 focus:ring-blue-600" %>
+      </div>
+    <% end %>
+
+    <div class="flex gap-2">
+      <%= submit_tag "Apply filters", class: "inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %>
+      <%= link_to "Clear", index_path, class: "inline-flex items-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+  <div class="mt-4 text-sm text-slate-500"><%= pluralize(resource_count, "resource") %> found</div>
+</section>
