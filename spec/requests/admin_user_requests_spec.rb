@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe 'Admin::UserRequests', type: :request do
-  before do
-    allow_any_instance_of(ApplicationController).to receive(:require_authentication).and_return(true)
+  def sign_in(user)
+    post session_path, params: { email: user.email, password: 'password123' }
   end
 
   describe 'UserRequest creation flow' do
@@ -49,8 +49,8 @@ RSpec.describe 'Admin::UserRequests', type: :request do
       create_list(:user_request, 2, reviewed: false)
       create(:user_request, reviewed: true, approved: true)
 
-      admin = create(:user, admin: true, email: 'admin@example.com')
-      allow_any_instance_of(Admin::UserRequestsController).to receive(:current_user).and_return(admin)
+      admin = create(:user, admin: true, email: 'admin@example.com', password: 'password123')
+      sign_in(admin)
 
       get admin_user_requests_path
 
@@ -62,9 +62,9 @@ RSpec.describe 'Admin::UserRequests', type: :request do
 
   describe 'GET /admin/user_requests/:id/edit' do
     it 'renders owner edit when current session user matches request email' do
-      req = create(:user_request, email: 'owner@example.com')
-      owner_stub = double('User', email: 'owner@example.com', admin?: false)
-      allow_any_instance_of(Admin::UserRequestsController).to receive(:current_user).and_return(owner_stub)
+      owner = create(:user, email: 'owner@example.com', password: 'password123')
+      req = create(:user_request, email: owner.email)
+      sign_in(owner)
 
       get edit_admin_user_request_path(req)
 
@@ -73,8 +73,8 @@ RSpec.describe 'Admin::UserRequests', type: :request do
     end
 
     it 'renders reviewer edit when current_user is admin' do
-      admin = create(:user, admin: true, email: 'admin2@example.com')
-      allow_any_instance_of(Admin::UserRequestsController).to receive(:current_user).and_return(admin)
+      admin = create(:user, admin: true, email: 'admin2@example.com', password: 'password123')
+      sign_in(admin)
 
       req = create(:user_request, email: 'someone@example.com')
 
@@ -82,6 +82,65 @@ RSpec.describe 'Admin::UserRequests', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Review user request')
+    end
+  end
+
+  describe 'PATCH /admin/user_requests/:id' do
+    it 'allows an admin to approve and review a request' do
+      admin = create(:user, admin: true, email: 'request-reviewer@example.com', password: 'password123')
+      request = create(:user_request, email: 'request-to-approve@example.com', submitted: true)
+      sign_in(admin)
+
+      patch admin_user_request_path(request), params: {
+        user_request: { approved: '1', reviewed: '1', rejection_reason: '' }
+      }
+
+      expect(response).to redirect_to(admin_user_request_path(request))
+      expect(request.reload).to be_approved
+      expect(request.reviewed_by).to eq(admin)
+    end
+
+    it 'allows an admin to reject a request with a reason' do
+      admin = create(:user, admin: true, email: 'request-rejector@example.com', password: 'password123')
+      request = create(:user_request, email: 'request-to-reject@example.com', submitted: true)
+      sign_in(admin)
+
+      patch admin_user_request_path(request), params: {
+        user_request: { approved: '0', reviewed: '1', rejection_reason: 'Does not meet the requirements' }
+      }
+
+      expect(response).to redirect_to(admin_user_request_path(request))
+      expect(request.reload).to be_rejected
+      expect(request.rejection_reason).to eq('Does not meet the requirements')
+      expect(request.reviewed_by).to eq(admin)
+    end
+
+    it 'allows the owner to update their request details' do
+      owner = create(:user, email: 'request-owner@example.com', password: 'password123')
+      request = create(:user_request, email: owner.email, submitted: true)
+      sign_in(owner)
+
+      patch admin_user_request_path(request), params: {
+        user_request: { first_name: 'Updated', purpose: 'Updated purpose', reason: 'Updated reason' }
+      }
+
+      expect(response).to redirect_to(admin_user_request_path(request))
+      expect(request.reload.first_name).to eq('Updated')
+    end
+
+    it 'denies another user access to the request' do
+      owner = create(:user, email: 'request-owner-denied@example.com', password: 'password123')
+      other = create(:user, email: 'request-unrelated@example.com', password: 'password123')
+      request = create(:user_request, email: owner.email)
+      sign_in(other)
+
+      patch admin_user_request_path(request), params: {
+        user_request: { first_name: 'Unauthorized' }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq('Access denied.')
+      expect(request.reload.first_name).not_to eq('Unauthorized')
     end
   end
 end

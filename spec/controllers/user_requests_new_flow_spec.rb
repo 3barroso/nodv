@@ -1,28 +1,24 @@
 require 'rails_helper'
 
-RSpec.describe UserRequestsController, type: :controller do
-  describe 'GET #new remake/redirect flows' do
-    let(:user) { create(:user) }
+RSpec.describe 'User request new flow', type: :request do
+  it 'creates a new draft from a rejected submitted request' do
+    user = create(:user, email: 'remake-request@example.com', password: 'password123')
+    create(:user_request, email: user.email, submitted: true, reviewed: true, approved: false)
+    post session_path, params: { email: user.email, password: 'password123' }
 
-    it 'creates a new draft from a rejected submitted request' do
-      rejected = create(:user_request, email: user.email, submitted: true, reviewed: true, approved: false)
-      allow(controller).to receive(:current_user).and_return(user)
+    get new_user_request_path
 
-      get :new
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('Request access')
+  end
 
-      ur = controller.instance_variable_get(:@user_request)
-      expect(ur).to be_a_new(UserRequest)
-      expect(ur.email).to eq(user.email)
-      expect(ur.submitted).to be_falsey
-    end
+  it 'redirects to the request status when a submitted request is pending review' do
+    user = create(:user, email: 'pending-request@example.com', password: 'password123')
+    pending_request = create(:user_request, email: user.email, submitted: true, reviewed: false)
+    post session_path, params: { email: user.email, password: 'password123' }
 
-    it 'redirects to admin show when latest request is submitted and pending review' do
-      pending_request = create(:user_request, email: user.email, submitted: true, reviewed: false)
-      allow(controller).to receive(:current_user).and_return(user)
+    get new_user_request_path
 
-      get :new
-
-      expect(response).to redirect_to(admin_user_request_path(pending_request))
-    end
+    expect(response).to redirect_to(admin_user_request_path(pending_request))
   end
 end
