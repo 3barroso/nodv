@@ -8,7 +8,7 @@ class PhasesController < ApplicationController
       [ phase.id, *@sub_phases_by_parent_id.fetch(phase.id, []).map(&:id) ]
     end
     @phase_resources_by_phase_id = if phase_ids.any?
-      PhaseResource.includes(resource: [:resource_audience_types])
+      PhaseResource.includes(resource: [ :resource_audience_types ])
         .joins(:resource)
         .where(phase_id: phase_ids, resources: { status: Resource.statuses[:published] })
         .order("resources.name")
