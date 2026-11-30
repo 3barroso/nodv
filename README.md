@@ -12,16 +12,65 @@ Postgres - v17
 
 Clone repository, and install dependencies
 
-
 ## Local usage
-### Starting the application:
+
+### Starting the application
 
 `bin/dev`
 
-
 ### Test suite & syntax
+
+RSpec tests:
 
 `bundle exec rspec`
 
-`rubocop`
+Ruby style checks:
+
+`bin/rubocop`
+
+## Playwright system tests
+
+System tests use the Ruby Playwright client, not Capybara. The shared harness in `test/application_system_test_case.rb` starts a Puma server on an automatically selected local port and starts headless Chromium for each test. The test closes its browser and stops the server during teardown, and Rails routes can be used to build page paths such as `edit_admin_phase_path`.
+
+Tests live in `test/system/` and are inherited from `ApplicationSystemTestCase`. Playwright locators use Ruby methods such as `get_by_role`, `get_by_label`, `locator`, and `fill`.
+
+### Run locally
+
+Install Ruby dependencies and prepare the PostgreSQL test database:
+
+```bash
+bundle install
+bin/rails db:test:prepare
+```
+
+Install the locked Node dependency and Chromium:
+
+```bash
+npm ci
+npx playwright-core install chromium
+```
+
+Then run all unit and system tests:
+
+```bash
+bin/rails test test:system
+```
+
+Or run only the system test directory:
+
+```bash
+bin/rails test:system
+```
+
+To run a specific system test:
+
+```bash
+bin/rails test test/system/admin_phase_edit_test.rb
+```
+
+The Playwright executable normally resolves to `node_modules/.bin/playwright-core` automatically. It can be overridden for a custom Playwright installation:
+
+```bash
+PLAYWRIGHT_CLI_EXECUTABLE_PATH=/path/to/playwright-core bin/rails test:system
+```
 
