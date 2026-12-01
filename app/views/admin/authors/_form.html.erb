@@ -11,35 +11,34 @@
   <% end %>
 
   <div class="my-5">
-    <%= form.label :pen_name, "Author Pen Name", for: "author_pen_name" %>
+    <%= form.label :pen_name, "Author Pen Name", for: "author_pen_name", class: "field-label" %>
     <%= form.text_field :pen_name,
         id: "author_pen_name",
-        class: "",
+        class: "field-control",
         placeholder: "Margret Thatcher" %>
     <p class="text-sm text-gray-500 mt-1">This name will be attached to any resources you create.</p>
   </div>
 
   <div class="my-5">
-    <%= form.label :information, "Author Information", for: "author_information" %>
+    <%= form.label :information, "Author Information", for: "author_information", class: "field-label" %>
     <%= form.text_field :information,
         id: "author_information",
-        class: "",
+        class: "field-control",
         placeholder: "I have a passion for justice" %>
     <p class="text-sm text-gray-500 mt-1">Details you want to share about this author.</p>
   </div>
 
   <div class="my-5">
-    <%= form.label :primary, "Primary Author", for: "author_primary" %>
+    <%= form.label :primary, "Primary Author", for: "author_primary", class: "field-label" %>
     <%= form.check_box :primary,
         id: "author_primary",
-        class: "" %>
+        class: "form-checkbox" %>
     <p class="text-sm text-gray-500 mt-1">Default to this author</p>
   </div>
 
   <div class="inline">
-    <%= form.submit "Submit Author Profile", 
-        class: "rounded-lg py-3 px-5 bg-blue-600 text-white inline-block font-medium cursor-pointer hover:bg-blue-700" %>
+    <%= form.submit "Submit Author Profile", class: "button-primary" %>
     
-    <%= link_to "Cancel", last_request_page(admin_authors_path), class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Cancel", last_request_page(admin_authors_path), class: "button-secondary ml-2" %>
   </div>
 <% end %>

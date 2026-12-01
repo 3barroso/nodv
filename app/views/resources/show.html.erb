@@ -15,7 +15,7 @@
 
       <% if @resource.manageable_by?(current_user) %>
         <div class="shrink-0">
-          <%= link_to "Edit resource", edit_admin_resource_path(@resource), class: "inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
+          <%= link_to "Edit resource", edit_admin_resource_path(@resource), class: "button-primary" %>
         </div>
       <% end %>
     </div>

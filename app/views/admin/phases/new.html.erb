@@ -1,5 +1,5 @@
 <div class="max-w-4xl space-y-8">
-  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+  <section class="surface-panel">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-4xl font-bold text-slate-900">New phase</h1>
@@ -12,7 +12,7 @@
     </div>
   </section>
 
-  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+  <section class="surface-panel">
     <%# show parent if present %>
     <% if @parent.present? %>
       <h2 class="text-2xl font-semibold text-slate-900">New sub-phase for <%= @parent.name %></h2>
@@ -36,19 +36,19 @@
       <%= form.hidden_field :parent_id if @phase.parent_id.present? %>
 
       <div>
-        <%= form.label :name, class: "block text-sm font-medium text-slate-700" %>
-        <%= form.text_field :name, id: "admin_phase_name", class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
+        <%= form.label :name, class: "field-label" %>
+        <%= form.text_field :name, id: "admin_phase_name", class: "field-control" %>
       </div>
 
       <div>
-        <%= form.label :description, class: "block text-sm font-medium text-slate-700" %>
-        <%= form.text_area :description, id: "admin_phase_description", rows: 6, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
+        <%= form.label :description, class: "field-label" %>
+        <%= form.text_area :description, id: "admin_phase_description", rows: 6, class: "field-control" %>
         <p class="mt-2 text-sm text-gray-500">A short description for admins. This is visible in the admin listing.</p>
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <%= form.submit "Create phase", class: "inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
-        <%= link_to "Cancel", last_request_page(admin_phases_path), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+        <%= form.submit "Create phase", class: "button-primary" %>
+        <%= link_to "Cancel", last_request_page(admin_phases_path), class: "button-secondary" %>
       </div>
     <% end %>
   </section>
