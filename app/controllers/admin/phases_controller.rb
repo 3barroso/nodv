@@ -11,7 +11,6 @@ class Admin::PhasesController < Admin::BaseController
   end
 
   def create
-    # ensure only admins can create (extra safety)
     unless current_user&.admin?
       redirect_to root_path, alert: "Access denied. Admins only." and return
     end
@@ -27,7 +26,6 @@ class Admin::PhasesController < Admin::BaseController
   end
 
   def edit
-    # Eager-load parent and sub-phases to avoid N+1 queries in the edit view
     @phase = Phase.includes(:parent, :sub_phases).find(params[:id])
     @sub_phases = @phase.sub_phases.order(:position)
   end
