@@ -3,7 +3,7 @@
 
 # Create Audience Type objects
 puts "~~~~~~ Creating Audience Type Objects ~~~~~~"
-[ 'Family', 'Friend', 'Me', 'Expert' ].each do |type|
+[ 'Family', 'Friend', 'Survivor', 'Expert' ].each do |type|
   AudienceType.find_or_create_by!(name: type)
 end
 

@@ -26,18 +26,16 @@
   <body data-controller="site-exit">
     <nav class="site-navigation">
       <%= link_to "Home", root_path %>
-      <%= link_to "Mindsets", phases_path %>
-      <%= link_to "Resources", resources_path if !authenticated? %>
+      <%= link_to "Phases", phases_path %>
+      <%= link_to "Resources", resources_path %>
       <% if authenticated? %>
-        <%= link_to "Resources (Public)", resources_path %>
-        <%= link_to "Resources", admin_resources_path %>
-        <%= link_to "Phases", admin_phases_path %>
+        <%= link_to "Resources (admin)", admin_resources_path %>
+        <%= link_to "Phases (admin)", admin_phases_path %>
         <%= link_to "Profile", admin_user_path(current_user.id) %>
-        <%= link_to "Requests", admin_user_requests_path %>
+        <%= link_to "Users", admin_users_path, if: current_user.admin? %>
         <%= link_to "Log Out", session_path, method: :delete, data: { turbo_method: :delete }  %>
       <% else %>
           <%= link_to "Login", new_session_path %>
-          <%= link_to "Create Account", new_user_request_path %>
       <% end %>
 
       <div class="site-exit-control">
