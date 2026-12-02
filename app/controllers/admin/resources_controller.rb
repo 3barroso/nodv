@@ -62,9 +62,7 @@ class Admin::ResourcesController < Admin::BaseController
 
       resources = Resource.left_outer_joins(:author)
       if current_user
-        resources.where("resources.status = :published OR authors.user_id = :user_id", published: Resource.statuses[:published], user_id: current_user.id)
-      else
-        resources.published
+        resources.where("authors.user_id = :user_id", user_id: current_user.id)
       end
     end
 
