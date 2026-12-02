@@ -28,6 +28,9 @@
       <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
         <span class="font-medium text-slate-900">Parent phase:</span>
         <%= link_to @phase.parent.name, phase_path(@phase.parent), class: "ml-2 text-blue-600 hover:text-blue-700" %>
+        <% if @phase.parent.summary.present? %>
+          <p class="mt-1 text-sm text-slate-500"><%= @phase.parent.summary %></p>
+        <% end %>
       </div>
     <% end %>
 
@@ -57,7 +60,7 @@
     <section class="border-b border-gray-200 pb-6">
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-semibold text-slate-900">Related phases</h2>
+          <h2 class="text-2xl font-semibold text-slate-900">Associated Phases</h2>
         </div>
         <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700"><%= @sub_phases.count %></span>
       </div>
