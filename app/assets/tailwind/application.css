@@ -33,8 +33,8 @@
 }
 
 :root {
-	--navigation-purple: #b866cf;
-	--navigation-purple-hover: #d58be2;
+  --navigation-purple: #d58be2;
+	--navigation-purple-hover: #b866cf;
 	--navigation-ink: #32174b;
 }
 
