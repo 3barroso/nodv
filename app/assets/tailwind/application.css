@@ -121,7 +121,10 @@
 }
 
 .site-exit-control {
-	position: relative;
+	position: fixed;
+	top: 0.55rem;
+	right: 0.55rem;
+	z-index: 50;
 	flex: 0 0 auto;
 	margin-left: auto;
 }
