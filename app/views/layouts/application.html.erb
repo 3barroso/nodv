@@ -54,6 +54,17 @@
       </div>
     </nav>
 
+    <aside class="support-banner" role="note" aria-label="Emergency support" data-controller="banner-dismiss">
+      <button type="button" class="support-banner-dismiss" aria-label="Dismiss emergency support notice" data-action="banner-dismiss#dismiss">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <p>
+        If you are in immediate danger, call 911.
+        For nationwide support, visit
+        <a href="https://www.thehotline.org/" target="_blank" rel="noopener noreferrer">The Hotline</a>.
+      </p>
+    </aside>
+
     <% if flash[:notice].present? || flash[:alert].present? %>
       <div class="mt-4 space-y-3 px-6" aria-live="polite">
         <% if flash[:notice].present? %>

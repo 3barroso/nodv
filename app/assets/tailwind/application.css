@@ -73,6 +73,53 @@
 	outline-offset: 2px;
 }
 
+.support-banner {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	padding: 0.4rem 1.5rem;
+	background-color: #98e28b;
+	color: #000000;
+}
+
+.support-banner p {
+	flex: 1;
+	margin: 0;
+}
+
+.support-banner a {
+	color: #000000;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.support-banner-dismiss {
+	display: inline-flex;
+	width: 2rem;
+	height: 2rem;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #000000;
+	font-size: 1.5rem;
+	line-height: 1;
+}
+
+.support-banner-dismiss:hover,
+.support-banner-dismiss:focus-visible {
+	background-color: rgba(0, 0, 0, 0.08);
+}
+
+.support-banner-dismiss:focus-visible {
+	outline: 2px solid #000000;
+	outline-offset: 2px;
+}
+
 .site-exit-control {
 	position: relative;
 	flex: 0 0 auto;
@@ -138,6 +185,11 @@
 }
 
 @media (max-width: 40rem) {
+	.support-banner {
+		align-items: flex-start;
+		padding: 0.4rem 1rem;
+	}
+
 	.site-navigation {
 		gap: 0.2rem;
 		padding: 0.4rem;
