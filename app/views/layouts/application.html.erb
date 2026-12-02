@@ -56,7 +56,7 @@
     </nav>
 
     <% if flash[:notice].present? || flash[:alert].present? %>
-      <div class="container mx-auto mt-4 space-y-3 px-5" aria-live="polite">
+      <div class="mt-4 space-y-3 px-6" aria-live="polite">
         <% if flash[:notice].present? %>
           <div role="status" class="rounded-md border-2 border-green-400 bg-green-50 px-4 py-3 text-sm font-semibold text-green-950 shadow-xs">
             <%= flash[:notice] %>
@@ -70,7 +70,7 @@
       </div>
     <% end %>
 
-    <main class="container mx-auto mt-15 px-5">
+    <main class="mt-6 w-full px-6">
       <%= yield %>
     </main>
   </body>
