@@ -1,7 +1,7 @@
 class ResourcesController < ApplicationController
-  allow_unauthenticated_access only: %i[ index show ]
-  before_action :set_resource, only: %i[ show ]
-  before_action :check_resources_status, only: %i[ show ]
+  allow_unauthenticated_access only: %i[ index show pdf ]
+  before_action :set_resource, only: %i[ show pdf ]
+  before_action :check_resources_status, only: %i[ show pdf ]
 
 
   def index
@@ -27,6 +27,15 @@ class ResourcesController < ApplicationController
 
   def show
     @markdown = @resource.markdown_content
+  end
+
+  def pdf
+    raise ActiveRecord::RecordNotFound unless @resource.pdf.attached?
+
+    send_data @resource.pdf.download,
+      filename: @resource.pdf.filename.to_s,
+      type: "application/pdf",
+      disposition: "inline"
   end
 
   private

@@ -128,6 +128,7 @@ RSpec.describe 'Admin::Resources', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Audience types', audience_type.name)
+      expect(response.body).to include('PDF document', 'resource_pdf')
       expect(response.body).to include('name="resource[audience_type_ids][]"')
       expect(response.body).to include('selected="selected"')
       expect(response.body).to include('Associated phases', 'Choose a phase and optionally a sub-phase')
@@ -140,6 +141,24 @@ RSpec.describe 'Admin::Resources', type: :request do
   end
 
   describe 'PATCH /admin/resources/:id' do
+    it 'attaches a PDF document to the resource' do
+      owner = create(:user, email: 'resource-pdf-update@example.com', password: 'password123')
+      resource = create(:resource, author: owner.authors.first)
+      sign_in(owner)
+
+      Tempfile.create([ 'resource-document', '.pdf' ]) do |file|
+        file.write("%PDF-1.4\n")
+        file.rewind
+        upload = Rack::Test::UploadedFile.new(file.path, 'application/pdf', original_filename: 'resource.pdf')
+
+        patch admin_resource_path(resource), params: { resource: { pdf: upload } }
+      end
+
+      expect(response).to redirect_to(admin_resources_path)
+      expect(resource.reload.pdf).to be_attached
+      expect(resource.pdf.filename.to_s).to eq('resource.pdf')
+    end
+
     it 'replaces the resource phase associations with the selected phases' do
       owner = create(:user, email: 'resource-phase-update@example.com', password: 'password123')
       resource = create(:resource, author: owner.authors.first)

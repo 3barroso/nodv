@@ -66,11 +66,32 @@ RSpec.describe 'Resources', type: :request do
     it 'shows a published resource to an unauthenticated visitor' do
       owner = create(:user, email: 'published-resource-owner@example.com')
       resource = create(:resource, name: 'Public resource', status: :published, author: owner.authors.first)
+      resource.pdf.attach(io: StringIO.new("%PDF-1.4\n"), filename: 'whole-document.pdf', content_type: 'application/pdf')
 
       get resource_path(resource)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(resource.name)
+      pdf_viewer = Nokogiri::HTML(response.body).at_css('iframe[title="whole-document.pdf"]')
+      expect(pdf_viewer['src']).to eq(pdf_resource_path(resource))
+      expect(response.body).to include('Open PDF in a new tab')
+
+      get pdf_resource_path(resource)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq('application/pdf')
+      expect(response.body).to include('%PDF-1.4')
+    end
+
+    it 'does not serve a draft resource PDF to an unauthenticated visitor' do
+      owner = create(:user, email: 'private-resource-pdf-owner@example.com')
+      resource = create(:resource, name: 'Private PDF', status: :draft, author: owner.authors.first)
+      resource.pdf.attach(io: StringIO.new("%PDF-1.4\n"), filename: 'private.pdf', content_type: 'application/pdf')
+
+      get pdf_resource_path(resource)
+
+      expect(response).to redirect_to(resources_path)
+      expect(response.body).not_to include('%PDF-1.4')
     end
 
     it 'redirects an unauthenticated visitor for a draft resource' do

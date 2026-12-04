@@ -17,7 +17,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
 
   resources :phases, only: [ :index, :show ]
-  resources :resources, only: [ :index, :show ]
+  resources :resources, only: [ :index, :show ] do
+    get :pdf, on: :member
+  end
 
   resources :authors, only: [ :show ]
   resources :user_requests, only: [ :new, :create ]

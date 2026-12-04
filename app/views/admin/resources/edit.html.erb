@@ -26,6 +26,15 @@
         <%= form.text_field :summary, id: "admin_resource_summary", class: "field-control" %>
       </div>
 
+      <div>
+        <%= form.label :pdf, "PDF document", class: "field-label", for: "admin_resource_pdf" %>
+        <% if @resource.pdf.attached? %>
+          <p class="mb-2 text-sm text-gray-600">Current file: <%= @resource.pdf.filename %></p>
+        <% end %>
+        <%= form.file_field :pdf, id: "admin_resource_pdf", accept: "application/pdf", class: "field-control" %>
+        <p class="mt-2 text-sm text-gray-500">Upload a PDF to display the complete document on the resource page.</p>
+      </div>
+
       <fieldset>
         <legend class="field-label">Associated phases</legend>
         <p class="mt-1 text-sm text-gray-500">Choose a phase and optionally a sub-phase, then add it to the resource.</p>

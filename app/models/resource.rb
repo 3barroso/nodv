@@ -7,6 +7,7 @@ class Resource < ApplicationRecord
   has_many :audience_types, through: :resource_audience_types
 
   has_rich_text :description
+  has_one_attached :pdf
 
   enum :status, { draft: 0, published: 1, archived: 2 }, default: :draft
 
