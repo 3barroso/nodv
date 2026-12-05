@@ -79,8 +79,8 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
     @page.keyboard.press("Escape")
     @page.keyboard.press("Escape")
 
-    @page.wait_for_url("about:blank", timeout: 3_000)
-    assert_includes @page.url, "about:blank"
+    @page.wait_for_url("https://www.google.com/?gws_rd=ssl", timeout: 3_000)
+    assert_includes @page.url, "https://www.google.com/?gws_rd=ssl"
 
     @page.goto(URI.join(@base_url, root_path).to_s)
     assert_nil @page.evaluate("() => localStorage.getItem('browser-test')")

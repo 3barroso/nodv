@@ -18,7 +18,7 @@ class AdminPhaseEditTest < ApplicationSystemTestCase
   test "admin can sign in" do
     sign_in_as_admin
 
-    assert_equal 1, @page.get_by_role("link", name: "Phases").count
+    assert_equal 1, @page.get_by_role("link", name: "Phases", exact: true).count
     assert_equal 1, @page.get_by_role("link", name: "Log Out").count
   end
 
