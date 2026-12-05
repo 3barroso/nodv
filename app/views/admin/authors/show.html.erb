@@ -14,11 +14,18 @@
   </section>
 
   <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold text-slate-900">Resources</h2>
         <p class="text-sm text-gray-500"><%= pluralize(@resources.count, "resource") %> for this author</p>
       </div>
+      <%= form_with url: admin_author_path(@author), method: :get, class: "flex items-end gap-3" do %>
+        <div>
+          <%= label_tag :resource_sort, "Resource order", class: "field-label mb-1" %>
+          <%= select_tag :resource_sort, options_for_select([["Name A-Z", "name_asc"], ["Name Z-A", "name_desc"], ["Recently updated", "updated_at_desc"], ["Least recently updated", "updated_at_asc"]], @resource_sort), class: "filter-control" %>
+        </div>
+        <%= submit_tag "Apply", class: "button-primary" %>
+      <% end %>
     </div>
 
     <% if @resources.present? %>

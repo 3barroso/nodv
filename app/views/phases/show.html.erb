@@ -1,4 +1,12 @@
 <section class="w-full space-y-8">
+  <%= form_with url: phase_path(@phase), method: :get, class: "flex items-end gap-3" do %>
+    <div>
+      <%= label_tag :resource_sort, "Resource order", class: "field-label mb-1" %>
+      <%= select_tag :resource_sort, options_for_select([["Name A-Z", "name_asc"], ["Name Z-A", "name_desc"], ["Recently updated", "updated_at_desc"], ["Least recently updated", "updated_at_asc"]], @resource_sort), class: "filter-control" %>
+    </div>
+    <%= submit_tag "Apply", class: "button-primary" %>
+  <% end %>
+
   <div class="border-b border-gray-200 pb-6" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= @phase.name %>">
     <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div>
@@ -67,7 +75,12 @@
 
       <div class="mt-6 space-y-6">
         <% @sub_phases.each do |sub_phase| %>
-          <% sub_phase_resources = sub_phase.resources.sort_by(&:name) %>
+          <% sub_phase_resources = if @resource_sort.start_with?("updated_at")
+            direction = @resource_sort.end_with?("_asc") ? :asc : :desc
+            sub_phase.resources.order(updated_at: direction, id: direction)
+          else
+            sub_phase.resources.order(name: @resource_sort == "name_desc" ? :desc : :asc)
+          end %>
           <article class="rounded-xl border border-slate-200 bg-slate-50 p-5" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub_phase.name %>">
             <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div>

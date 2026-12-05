@@ -50,7 +50,13 @@ class PhasesController < ApplicationController
     ).find(params[:id])
 
     @sub_phases = @phase.sub_phases.includes(resources: :audience_types).order(:position)
-    @phase_resources = @phase.resources.includes(:audience_types).order(:name)
+    @resource_sort = %w[ name_asc name_desc updated_at_desc updated_at_asc ].include?(params[:resource_sort]) ? params[:resource_sort] : "name_asc"
+    if @resource_sort.start_with?("updated_at")
+      direction = @resource_sort.end_with?("_asc") ? :asc : :desc
+      @phase_resources = @phase.resources.includes(:audience_types).order(updated_at: direction, id: direction)
+    else
+      @phase_resources = @phase.resources.includes(:audience_types).order(name: @resource_sort == "name_desc" ? :desc : :asc)
+    end
   end
 
   private

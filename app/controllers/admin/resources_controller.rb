@@ -36,7 +36,7 @@ class Admin::ResourcesController < Admin::BaseController
   def index
     @phase_options = Phase.main_phases.order(:name).map { |phase| [ phase.name, phase.id ] }
     @audience_types = AudienceType.order(:name)
-    @sort = %w[ created_at_desc created_at_asc ].include?(params[:sort]) ? params[:sort] : "created_at_desc"
+    @sort = %w[ created_at_desc created_at_asc updated_at_desc updated_at_asc ].include?(params[:sort]) ? params[:sort] : "created_at_desc"
     @phase_id = Phase.where(id: params[:phase_id]).pick(:id)&.to_s
     @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
     @status = Resource.statuses.key?(params[:status]) ? params[:status] : nil
@@ -52,8 +52,9 @@ class Admin::ResourcesController < Admin::BaseController
       @resources = @resources.where(id: Resource.joins(:audience_types).where(audience_types: { id: @audience_type_id }).select(:id))
     end
 
-    direction = @sort == "created_at_asc" ? :asc : :desc
-    @resources = @resources.order(created_at: direction, id: direction)
+    column = @sort.start_with?("updated_at") ? :updated_at : :created_at
+    direction = @sort.end_with?("_asc") ? :asc : :desc
+    @resources = @resources.order(column => direction, id: direction)
   end
 
   def new

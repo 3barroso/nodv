@@ -3,10 +3,19 @@
 </section>
 
 <section>
-  <h2 class="text-3xl font-bold mb-6">Resources</h2>
-  
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <h2 class="text-3xl font-bold">Resources</h2>
+    <%= form_with url: author_path(@author), method: :get, class: "flex items-end gap-3" do %>
+      <div>
+        <%= label_tag :resource_sort, "Resource order", class: "field-label mb-1" %>
+        <%= select_tag :resource_sort, options_for_select([["Name A-Z", "name_asc"], ["Name Z-A", "name_desc"], ["Recently updated", "updated_at_desc"], ["Least recently updated", "updated_at_asc"]], @resource_sort), class: "filter-control" %>
+      </div>
+      <%= submit_tag "Apply", class: "button-primary" %>
+    <% end %>
+  </div>
+
   <div class="space-y-8">
-    <% @author.published_resources.each do |resource| %>
+    <% @published_resources.each do |resource| %>
       <article class="pb-6 border-b border-gray-200">
         <h4 class="text-2xl font-semibold mb-3"><%= resource.name %></h4>
         

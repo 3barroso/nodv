@@ -13,7 +13,7 @@
 
     <div>
       <%= label_tag :sort, "Order", class: "field-label mb-1" %>
-      <%= select_tag :sort, options_for_select([["Newest first", "created_at_desc"], ["Oldest first", "created_at_asc"]], selected_sort), class: "filter-control" %>
+      <%= select_tag :sort, options_for_select([["Newest created", "created_at_desc"], ["Oldest created", "created_at_asc"], ["Recently updated", "updated_at_desc"], ["Least recently updated", "updated_at_asc"]], selected_sort), class: "filter-control" %>
     </div>
 
     <% if status_options.present? %>
