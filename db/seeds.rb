@@ -85,6 +85,28 @@ users_data.each do |user_data|
   puts "  ✓ Created user: #{user_data[:email]} with #{user_data[:authors].length} author(s)"
 end
 
+organization = Organization.find_or_initialize_by(slug: "safehouse")
+organization.assign_attributes(
+  name: "Safe House Center",
+  summary: "Support and resources for people affected by domestic violence and sexual assault.",
+  description: <<~MARKDOWN
+    Safe House Center supports people affected by domestic violence and sexual assault.
+
+  MARKDOWN
+)
+organization.save!
+
+[
+  [ "sarah@nodv.org", true ],
+  [ "james@nodv.org", false ],
+  [ "maya@nodv.org", false ]
+].each do |email, admin|
+  org_user = organization.org_users.find_or_initialize_by(user: users.fetch(email))
+  org_user.update!(admin: admin)
+end
+
+puts "  ✓ Created organization: #{organization.name} with 3 users"
+
 additional_requests = [
   {
     email: "niara@example.com",

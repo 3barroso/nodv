@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_022737) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_022737) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_authors_on_user_id"
+  end
+
+  create_table "org_phases", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "phase_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "phase_id"], name: "index_org_phases_on_organization_id_and_phase_id", unique: true
+    t.index ["organization_id"], name: "index_org_phases_on_organization_id"
+    t.index ["phase_id"], name: "index_org_phases_on_phase_id"
+  end
+
+  create_table "org_resources", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "resource_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "resource_id"], name: "index_org_resources_on_organization_id_and_resource_id", unique: true
+    t.index ["organization_id"], name: "index_org_resources_on_organization_id"
+    t.index ["resource_id"], name: "index_org_resources_on_resource_id"
+  end
+
+  create_table "org_users", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "user_id", null: false
+    t.boolean "admin", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "user_id"], name: "index_org_users_on_organization_id_and_user_id", unique: true
+    t.index ["organization_id"], name: "index_org_users_on_organization_id"
+    t.index ["user_id"], name: "index_org_users_on_user_id"
+  end
+
+  create_table "organizations", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.text "summary"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_organizations_on_slug", unique: true
   end
 
   create_table "phase_resources", force: :cascade do |t|
@@ -154,6 +195,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_022737) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "authors", "users"
+  add_foreign_key "org_phases", "organizations"
+  add_foreign_key "org_phases", "phases"
+  add_foreign_key "org_resources", "organizations"
+  add_foreign_key "org_resources", "resources"
+  add_foreign_key "org_users", "organizations"
+  add_foreign_key "org_users", "users"
   add_foreign_key "phase_resources", "phases"
   add_foreign_key "phase_resources", "resources"
   add_foreign_key "phases", "phases", column: "parent_id"

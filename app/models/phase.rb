@@ -4,6 +4,8 @@ class Phase < ApplicationRecord
 
   has_many :phase_resources, dependent: :destroy
   has_many :resources, through: :phase_resources
+  has_many :org_phases, dependent: :destroy
+  has_many :organizations, through: :org_phases
 
   acts_as_list scope: :parent
 

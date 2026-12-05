@@ -5,6 +5,8 @@ class Resource < ApplicationRecord
 
   has_many :resource_audience_types, dependent: :destroy
   has_many :audience_types, through: :resource_audience_types
+  has_many :org_resources, dependent: :destroy
+  has_many :organizations, through: :org_resources
 
   has_rich_text :description
   has_one_attached :pdf
