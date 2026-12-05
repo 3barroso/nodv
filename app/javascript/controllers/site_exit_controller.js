@@ -40,6 +40,7 @@ export default class extends Controller {
   exitSite() {
     this.clearSessionData()
     this.tryCloseWindow()
+
   }
 
   clearSessionData() {
@@ -56,10 +57,10 @@ export default class extends Controller {
       if (window.opener) {
         window.close()
       } else {
-        window.location.replace("about:blank")
+        window.location.replace("http://google.com")
       }
     } catch (error) {
-      window.location.replace("about:blank")
+      window.location.replace("http://google.com")
     }
   }
 }

@@ -16,9 +16,10 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
 
-  get "mindset", to: "phases#index", as: :mindset
   resources :phases, only: [ :index, :show ]
-  resources :resources, only: [ :index, :show ]
+  resources :resources, only: [ :index, :show ] do
+    get :pdf, on: :member
+  end
 
   resources :authors, only: [ :show ]
   resources :user_requests, only: [ :new, :create ]

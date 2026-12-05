@@ -16,6 +16,11 @@
 			<div class="text-3xl font-semibold text-slate-900"><%= @avg_resources_per_user %></div>
 			<div class="text-sm text-slate-500">Avg resources per user</div>
 		</div>
+
+		<div class="bg-white shadow rounded-lg p-6 text-center">
+			<div class="text-3xl font-semibold text-slate-900"><%= @total_pending_user_requests %></div>
+			<div class="text-sm text-slate-500 "><%=link_to "Pending User Requests", admin_user_requests_path(), class: "text-blue-700 hover:text-blue-800" %></div>
+		</div>
 	</div>
 </section>
 

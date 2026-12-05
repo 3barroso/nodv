@@ -13,9 +13,8 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="/my_soul_favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/my_soul_favicon.png">
 
     <%# Tailwind CSS compiled output %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
@@ -24,41 +23,50 @@
   </head>
 
   <body data-controller="site-exit">
-    <div class="group fixed right-4 top-4 z-[100] px-2 py-2">
-      <button
-        type="button"
-        class="site-exit-button"
-        aria-label="Leave this site quickly"
-        title="Click to leave this site quickly, or press Esc twice."
-        data-action="click->site-exit#exitSite"
-      >
-        <span class="site-exit-flag" aria-hidden="true">✕</span>
-      </button>
-
-      <span class="pointer-events-none absolute right-14 top-1/2 hidden -translate-y-1/2 rounded-md bg-slate-900/95 px-3 py-2 text-xs font-medium text-white shadow-lg group-hover:block group-focus-within:block">
-        Click to leave this site quickly.<br>Press Esc twice to close.
-      </span>
-    </div>
-
-    <nav>
+    <nav class="site-navigation">
       <%= link_to "Home", root_path %>
-      <%= link_to "Mindsets", phases_path %>
-      <%= link_to "Resources", resources_path if !authenticated? %>
+      <%= link_to "Phases", phases_path %>
+      <%= link_to "Resources", resources_path %>
       <% if authenticated? %>
-        <%= link_to "Resources (Public)", resources_path %>
-        <%= link_to "Resources", admin_resources_path %>
-        <%= link_to "Phases", admin_phases_path %>
+        <%= link_to "Resources (admin)", admin_resources_path %>
+        <%= link_to "Phases (admin)", admin_phases_path %>
         <%= link_to "Profile", admin_user_path(current_user.id) %>
-        <%= link_to "Requests", admin_user_requests_path %>
+        <%= link_to "Users", admin_users_path, if: current_user.admin? %>
         <%= link_to "Log Out", session_path, method: :delete, data: { turbo_method: :delete }  %>
       <% else %>
           <%= link_to "Login", new_session_path %>
-          <%= link_to "Create Account", new_user_request_path %>
       <% end %>
+
+      <div class="site-exit-control">
+        <button
+          type="button"
+          class="site-exit-button"
+          aria-label="Leave this site quickly"
+          title="Click to leave this site quickly, or press Esc twice."
+          data-action="click->site-exit#exitSite"
+        >
+          <span class="site-exit-flag" aria-hidden="true">✕</span>
+        </button>
+
+        <span class="site-exit-tooltip">
+          Click to leave this site quickly.<br>Press Esc twice to close.
+        </span>
+      </div>
     </nav>
 
+    <aside class="support-banner" role="note" aria-label="Emergency support" data-controller="banner-dismiss">
+      <button type="button" class="support-banner-dismiss" aria-label="Dismiss emergency support notice" data-action="banner-dismiss#dismiss">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <p>
+        If you are in immediate danger, call 911.
+        For nationwide support, visit
+        <a href="https://www.thehotline.org/" target="_blank" rel="noopener noreferrer">The Hotline</a>.
+      </p>
+    </aside>
+
     <% if flash[:notice].present? || flash[:alert].present? %>
-      <div class="container mx-auto mt-4 space-y-3 px-5" aria-live="polite">
+      <div class="mt-4 space-y-3 px-6" aria-live="polite">
         <% if flash[:notice].present? %>
           <div role="status" class="rounded-md border-2 border-green-400 bg-green-50 px-4 py-3 text-sm font-semibold text-green-950 shadow-xs">
             <%= flash[:notice] %>
@@ -72,7 +80,7 @@
       </div>
     <% end %>
 
-    <main class="container mx-auto mt-15 px-5">
+    <main class="mt-6 w-full px-6">
       <%= yield %>
     </main>
   </body>

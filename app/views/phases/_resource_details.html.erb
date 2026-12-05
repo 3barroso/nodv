@@ -1,0 +1,16 @@
+<div>
+  <div class="font-medium text-slate-900">
+    <% if local_assigns[:admin] %>
+      <%= link_to resource.name, edit_admin_resource_path(resource), class: "text-slate-900 hover:text-blue-600" %>
+    <% else %>
+      <%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %>
+    <% end %>
+  </div>
+  <% if resource.summary.present? %>
+    <div class="mt-1 text-sm text-slate-500"><%= resource.summary %></div>
+  <% end %>
+  <p class="mt-1 text-sm text-slate-500">
+    <span class="font-medium text-slate-700">Audience:</span>
+    <%= resource.audience_types.map(&:name).join(", ").presence || "No audience types assigned" %>
+  </p>
+</div>

@@ -1,39 +1,38 @@
-<%# Reusable fields for the request form. The admin owner-edit view renders this partial without credentials. %>
 <% unless local_assigns[:hide_credentials] %>
   <div class="my-5">
-    <%= f.label :email, class: "block font-medium mb-2" %>
-    <%= f.email_field :email, id: "user_request_email", required: true, autofocus: true, autocomplete: "email", placeholder: "Enter your email address", class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+    <%= f.label :email, class: "field-label mb-2" %>
+    <%= f.email_field :email, id: "user_request_email", required: true, autofocus: true, autocomplete: "email", placeholder: "Enter your email address", class: "field-control mt-2" %>
   </div>
 
   <div class="my-5">
-    <%= f.label :password, "Password", class: "block font-medium mb-2" %>
-    <%= f.password_field :password, id: "user_request_password", required: true, autocomplete: "new-password", placeholder: "Create a password", maxlength: 72, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+    <%= f.label :password, "Password", class: "field-label mb-2" %>
+    <%= f.password_field :password, id: "user_request_password", required: true, autocomplete: "new-password", placeholder: "Create a password", maxlength: 72, class: "field-control mt-2" %>
   </div>
 
   <div class="my-5">
-    <%= f.label :password_confirmation, "Confirm password", class: "block font-medium mb-2" %>
-    <%= f.password_field :password_confirmation, id: "user_request_password_confirmation", required: true, autocomplete: "new-password", placeholder: "Re-enter your password", maxlength: 72, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+    <%= f.label :password_confirmation, "Confirm password", class: "field-label mb-2" %>
+    <%= f.password_field :password_confirmation, id: "user_request_password_confirmation", required: true, autocomplete: "new-password", placeholder: "Re-enter your password", maxlength: 72, class: "field-control mt-2" %>
   </div>
 <% end %>
 
 <div class="my-5">
-  <%= f.label :first_name, class: "block font-medium mb-2" %>
-  <%= f.text_field :first_name, required: true, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+  <%= f.label :first_name, class: "field-label mb-2" %>
+  <%= f.text_field :first_name, required: true, class: "field-control mt-2" %>
 </div>
 
 <div class="my-5">
-  <%= f.label :last_name, class: "block font-medium mb-2" %>
-  <%= f.text_field :last_name, required: true, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+  <%= f.label :last_name, class: "field-label mb-2" %>
+  <%= f.text_field :last_name, required: true, class: "field-control mt-2" %>
 </div>
 
 <div class="my-5">
-  <%= f.label :purpose, class: "block font-medium mb-2" %>
-  <%= f.text_area :purpose, required: true, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+  <%= f.label :purpose, class: "field-label mb-2" %>
+  <%= f.text_area :purpose, required: true, class: "field-control mt-2" %>
 </div>
 
 <div class="my-5">
-  <%= f.label :reason, class: "block font-medium mb-2" %>
-  <%= f.text_area :reason, required: true, class: "block shadow-xs rounded-md border border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 px-3 py-2 mt-2 w-full" %>
+  <%= f.label :reason, class: "field-label mb-2" %>
+  <%= f.text_area :reason, required: true, class: "field-control mt-2" %>
 </div>
 
 <div class="my-5">

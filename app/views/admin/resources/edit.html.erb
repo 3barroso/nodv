@@ -1,5 +1,5 @@
-<div class="max-w-4xl space-y-8">
-  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+<div class="w-full space-y-8">
+  <section class="surface-panel">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-4xl font-bold text-slate-900">Edit resource</h1>
@@ -12,94 +12,9 @@
     </div>
   </section>
 
-  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+  <section class="surface-panel">
     <h2 class="text-2xl font-semibold text-slate-900"><%= @resource.name %></h2>
     <p class="mt-2 text-sm text-gray-500">Editing resource content for <%= @resource.author&.pen_name || "this author" %>.</p>
-    <%= form_with(model: [:admin, @resource], class: "mt-6 space-y-6", data: { controller: "preview", preview_url_value: preview_admin_resources_path}) do |form| %>
-      <div>
-        <%= form.label :name, class: "block text-sm font-medium text-slate-700", for: "admin_resource_name" %>
-        <%= form.text_field :name, id: "admin_resource_name", class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
-      </div>
-
-      <div>
-        <%= form.label :summary, class: "block text-sm font-medium text-slate-700", for: "admin_resource_summary" %>
-        <%= form.text_field :summary, id: "admin_resource_summary", class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
-      </div>
-
-      <fieldset>
-        <legend class="block text-sm font-medium text-slate-700">Associated phases</legend>
-        <p class="mt-1 text-sm text-gray-500">Choose a phase and optionally a sub-phase, then add it to the resource.</p>
-        <div data-controller="resource-phases" class="mt-3 space-y-4">
-          <%= hidden_field_tag "resource[phase_ids][]", "" %>
-          <div class="grid gap-4 sm:grid-cols-2 sm:items-end">
-            <div>
-              <%= label_tag :resource_phase_parent_id, "Phase", class: "block text-sm font-medium text-slate-700" %>
-              <%= select_tag :resource_phase_parent_id, options_from_collection_for_select(@phases, :id, :name), include_blank: "Select a phase", id: "resource_phase_parent_id", data: { resource_phases_target: "phaseSelect", action: "change->resource-phases#updateSubphases" }, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
-            </div>
-            <div>
-              <%= label_tag :resource_phase_sub_phase_id, "Sub-phase (optional)", class: "block text-sm font-medium text-slate-700" %>
-              <select id="resource_phase_sub_phase_id" data-resource-phases-target="subphaseSelect" disabled class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 disabled:bg-slate-100 disabled:text-slate-500">
-                <option value=""></option>
-                <% @phases.each do |phase| %>
-                  <% phase.sub_phases.each do |sub_phase| %>
-                    <option value="<%= sub_phase.id %>" data-parent-id="<%= phase.id %>" hidden><%= sub_phase.name %></option>
-                  <% end %>
-                <% end %>
-              </select>
-            </div>
-          </div>
-          <button type="button" data-action="click->resource-phases#addPhase" data-resource-phases-target="addButton" disabled class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-            Add phase
-          </button>
-
-          <div>
-            <h3 class="text-sm font-medium text-slate-700">Selected phases</h3>
-            <ul data-resource-phases-target="selectedList" class="mt-2 space-y-2">
-              <% @associated_phases.each do |phase| %>
-                <% phase_name = phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name %>
-                <li data-phase-id="<%= phase.id %>" class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
-                  <%= hidden_field_tag "resource[phase_ids][]", phase.id %>
-                  <span class="text-sm text-slate-700"><%= phase_name %></span>
-                  <button type="button" data-action="click->resource-phases#removePhase" aria-label="Remove <%= phase_name %>" class="shrink-0 text-sm font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Remove</button>
-                </li>
-              <% end %>
-            </ul>
-            <p data-resource-phases-target="emptyMessage" class="mt-2 text-sm text-gray-500 <%= 'hidden' if @associated_phases.any? %>">No phases selected.</p>
-          </div>
-        </div>
-      </fieldset>
-
-      <div>
-        <%= form.label :status, class: "block text-sm font-medium text-slate-700", for: "admin_resource_status" %>
-        <%= form.select :status, Resource.statuses.keys.map { |value| [value.titleize, value] }, {}, id: "admin_resource_status", class: "mt-1 block rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
-      </div>
-
-      <div>
-        <%= form.label :audience_type_ids, "Audience types", class: "block text-sm font-medium text-slate-700", for: "admin_resource_audience_type_ids" %>
-        <%= form.collection_select :audience_type_ids, @audience_types, :id, :name, { include_hidden: false }, { id: "admin_resource_audience_type_ids", multiple: true, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" } %>
-      </div>
-
-      <div class="my-5">
-        <button data-action="click->preview#editor" data-preview-target="editorButton" type="button" class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
-          Write
-        </button>
-        <button type="button" data-action="click->preview#preview" data-preview-target="previewButton" class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
-          Preview
-        </button>
-      </div>
-
-      <div class="my-5" data-preview-target="editor">
-        <span id="admin_resource_description_label" class="block text-sm font-medium text-slate-700">Description</span>
-        <%= form.lexxy_rich_text_area :description, value: @resource.markdown_content, id: "admin_resource_description", aria: { labelledby: "admin_resource_description_label" }, data: { preview_target: "editorContent" }, rows: 22, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-xs focus:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" %>
-        <p class="mt-2 text-sm text-gray-500">Use the toolbar or Markdown shortcuts to format the description.</p>
-      </div>
-
-      <div id="preview" data-preview-target="preview" class="my-5 p-4 border border-gray-200 rounded-md bg-white prose max-w-full hidden"></div>
-
-      <div class="flex flex-wrap gap-2">
-        <%= form.submit "Save resource", class: "inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
-        <%= link_to "Cancel", last_request_page(admin_resources_path), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
-      </div>
-    <% end %>
+    <%= render "form", resource: @resource, authors: @authors, phases: @phases, associated_phases: @associated_phases, audience_types: @audience_types, submit_label: "Save resource", cancel_path: last_request_page(admin_resources_path) %>
   </section>
 </div>

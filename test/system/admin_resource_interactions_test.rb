@@ -59,8 +59,8 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
   test "phase disclosure and global collapse controls update the page" do
     phase = Phase.create!(name: "Browser disclosure phase", summary: "Browser summary")
 
-    visit mindset_path
-    @page.get_by_role("heading", name: "Mindsets").wait_for(state: "visible")
+    visit phases_path
+    @page.get_by_role("heading", name: "Phases").wait_for(state: "visible")
 
     collapse_all = @page.locator('button[data-phase-sections-target="button"]')
     phase_button = @page.locator('button[data-phase-disclosure-target="button"]').first
@@ -79,8 +79,8 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
     @page.keyboard.press("Escape")
     @page.keyboard.press("Escape")
 
-    @page.wait_for_url("about:blank", timeout: 3_000)
-    assert_includes @page.url, "about:blank"
+    @page.wait_for_url("https://www.google.com/?gws_rd=ssl", timeout: 3_000)
+    assert_includes @page.url, "https://www.google.com/?gws_rd=ssl"
 
     @page.goto(URI.join(@base_url, root_path).to_s)
     assert_nil @page.evaluate("() => localStorage.getItem('browser-test')")
