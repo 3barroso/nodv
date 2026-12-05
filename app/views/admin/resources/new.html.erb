@@ -1,7 +1,12 @@
-<h1>
-Inside admin resources new
-</h1>
-<p>
-  <%= puts "current user?" %>
-  <%= puts @current_user.inspect %>
-</p>
+<div class="max-w-4xl space-y-8">
+  <section class="surface-panel">
+    <div>
+      <h1 class="text-4xl font-bold text-slate-900">Create resource</h1>
+      <p class="mt-2 text-sm text-gray-600">Add a resource with its author, phases, audience types, and description.</p>
+    </div>
+  </section>
+
+  <section class="surface-panel">
+    <%= render "form", resource: @resource, authors: @authors, phases: @phases, associated_phases: @associated_phases, audience_types: @audience_types, submit_label: "Create resource", cancel_path: last_request_page(admin_resources_path) %>
+  </section>
+</div>

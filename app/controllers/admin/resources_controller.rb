@@ -2,10 +2,20 @@ class Admin::ResourcesController < Admin::BaseController
   before_action :require_admin, only: [ :create, :new ]
   before_action :set_resource, only: [ :edit, :update, :destroy ]
   before_action :ensure_resource_access, only: [ :edit, :update, :destroy ]
-  before_action :set_audience_types, only: [ :edit, :update ]
-  before_action :set_phases, only: [ :edit, :update ]
+  before_action :set_audience_types, only: [ :create, :edit, :new, :update ]
+  before_action :set_phases, only: [ :create, :edit, :new, :update ]
+  before_action :set_authors, only: [ :create, :edit, :new, :update ]
 
   def create
+    @resource = Resource.new(resource_params)
+
+    if @resource.save
+      redirect_to admin_resources_path, notice: "Resource created."
+    else
+      @associated_phases = @resource.phases.includes(:parent).order(:position, :name)
+      flash.now[:alert] = @resource.errors.full_messages.to_sentence
+      render :new, status: :unprocessable_entity
+    end
   end
 
   def destroy
@@ -47,6 +57,7 @@ class Admin::ResourcesController < Admin::BaseController
   end
 
   def new
+    @resource = Resource.new(author: current_user.authors.find_by(primary: true) || current_user.authors.first)
   end
 
   def preview
@@ -60,9 +71,8 @@ class Admin::ResourcesController < Admin::BaseController
     def visible_resources
       return Resource.all if current_user&.admin?
 
-      resources = Resource.left_outer_joins(:author)
       if current_user
-        resources.where("authors.user_id = :user_id", user_id: current_user.id)
+        Resource.joins(:author).where(authors: { user_id: current_user.id })
       end
     end
 
@@ -76,7 +86,15 @@ class Admin::ResourcesController < Admin::BaseController
 
     def set_phases
       @phases = Phase.main_phases.includes(:sub_phases)
-      @associated_phases = @resource.phases.includes(:parent).order(:position, :name)
+      @associated_phases = if @resource&.persisted?
+        @resource.phases.includes(:parent).order(:position, :name)
+      else
+        Phase.none
+      end
+    end
+
+    def set_authors
+      @authors = current_user.authors.includes(:user).order(:pen_name, :id)
     end
 
     def ensure_resource_access

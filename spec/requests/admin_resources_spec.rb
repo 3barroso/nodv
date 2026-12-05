@@ -66,7 +66,7 @@ RSpec.describe 'Admin::Resources', type: :request do
       expect(response.body).to include(new_admin_resource_path)
     end
 
-    it 'shows only published or owned resources and gates actions by role' do
+    it 'shows only authored resources to signed-in non-admin users and gates actions by role' do
       owner = create(:user, email: 'resource-index-owner@example.com', password: 'password123')
       other_owner = create(:user, email: 'resource-index-other-owner@example.com')
       published_resource = create(:resource, name: 'Published resource', author: other_owner.authors.first, status: :published)
@@ -77,9 +77,9 @@ RSpec.describe 'Admin::Resources', type: :request do
       get admin_resources_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(published_resource.name, own_draft.name)
-      expect(response.body).not_to include(other_draft.name)
-      expect(response.body).to include(edit_admin_resource_path(own_draft), resource_path(own_draft), resource_path(published_resource))
+      expect(response.body).to include(own_draft.name)
+      expect(response.body).not_to include(published_resource.name, other_draft.name)
+      expect(response.body).to include(edit_admin_resource_path(own_draft), resource_path(own_draft))
       expect(response.body).not_to include(edit_admin_resource_path(published_resource), new_admin_resource_path)
     end
 
