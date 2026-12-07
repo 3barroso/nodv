@@ -35,7 +35,9 @@ Rails.application.routes.draw do
   post "/invitations/:token/accept", to: "org_invitations#accept", as: :accept_org_invitation
 
   namespace :admin do
-    resources :organizations, only: [ :create, :destroy, :edit, :new, :update ]
+    resources :organizations, only: [ :create, :destroy, :edit, :new, :update ] do
+      post :preview, on: :member
+    end
 
     resources :phases, only: [ :index, :create, :destroy, :edit, :new, :update ] do
       member do

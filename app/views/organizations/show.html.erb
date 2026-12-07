@@ -6,7 +6,7 @@
       <p class="mt-2 text-sm text-slate-600"><%= @organization.summary %></p>
     <% end %>
     <% if @organization.description.present? %>
-      <div class="prose mt-4 max-w-3xl text-gray-700"><%= sanitize(Commonmarker.to_html(@organization.description, options: { parse: { smart: true }, extension: { table: true, strikethrough: true } })) %></div>
+      <div class="prose mt-4 max-w-3xl text-gray-700"><%= render_action_text_content(ActionText::Content.new(@organization.markdown_content)) %></div>
     <% end %>
     <div class="mt-5 flex flex-wrap gap-3">
       <% if @organization.publicly_joinable && !current_user&.org_users.exists?(organization: @organization) %>

@@ -1,7 +1,7 @@
 class Admin::OrganizationsController < Admin::BaseController
   before_action :require_admin, only: [ :index, :new, :create, :destroy ]
   before_action :set_organization, except: [ :create, :new, :index ]
-  before_action :ensure_org_access, only: [ :edit, :update ]
+  before_action :ensure_org_access, only: [ :edit, :update, :preview ]
 
   def create
   end
@@ -10,6 +10,16 @@ class Admin::OrganizationsController < Admin::BaseController
   end
 
   def edit
+  end
+
+  def preview
+    markdown = Commonmarker.to_html(params[:body].to_s, options: {
+      parse: { smart: true },
+      extension: { table: true, strikethrough: true }
+    })
+    content = ActionText::Content.new(markdown)
+    @preview_html = helpers.render_action_text_content(content)
+    render turbo_stream: turbo_stream.update("preview", @preview_html)
   end
 
   def index
@@ -25,7 +35,7 @@ class Admin::OrganizationsController < Admin::BaseController
 
   def update
     if @organization&.update(org_params)
-      redirect_to admin_author_path(@author), notice: "Organization successfully updated."
+      redirect_to organization_root_path(@organization.slug), notice: "Organization successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
