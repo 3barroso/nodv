@@ -9,7 +9,7 @@
       <div class="prose mt-4 max-w-3xl text-gray-700"><%= sanitize(Commonmarker.to_html(@organization.description, options: { parse: { smart: true }, extension: { table: true, strikethrough: true } })) %></div>
     <% end %>
     <div class="mt-5 flex flex-wrap gap-3">
-      <% unless @organization.org_users.exists?(user: current_user) %>
+      <% if @organization.publicly_joinable && !current_user&.org_users.exists?(organization: @organization) %>
         <%= link_to "Request to join", join_organization_path(@organization.slug), class: "button-primary" %>
       <% end %>
       <% if @organization.manageable_by?(current_user) %>
