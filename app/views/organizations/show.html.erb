@@ -13,6 +13,7 @@
         <%= link_to "Request to join", join_organization_path(@organization.slug), class: "button-primary" %>
       <% end %>
       <% if @organization.manageable_by?(current_user) %>
+        <%= link_to "Edit", edit_admin_organization_path(@organization), class: "button-primary" %>
         <%= link_to "Membership requests", organization_user_requests_path(@organization.slug), class: "button-secondary" %>
         <%= link_to "Invitations", organization_invitations_path(@organization.slug), class: "button-secondary" %>
       <% end %>
