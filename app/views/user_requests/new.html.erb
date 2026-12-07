@@ -1,5 +1,46 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Request access</h1>
+<section class="mx-auto w-full max-w-2xl space-y-6">
+  <header class="border-b border-slate-200 pb-5">
+    <p class="text-sm font-semibold uppercase text-slate-500">Membership request</p>
+    <h1 class="mt-2 text-3xl font-bold text-slate-900">Join <%= @organization.name %></h1>
+  </header>
 
-  <%= render 'user_requests/form', form_model: @user_request, submit_label: 'Submit request', show_credentials: true %>
-</div>
+  <%= form_with model: @user_request, url: join_organization_path(@organization.slug), class: "space-y-5" do |form| %>
+    <% if @user_request.errors.any? %>
+      <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <ul class="list-disc pl-5">
+          <% @user_request.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :email, class: "field-label mb-1" %>
+      <%= form.email_field :email, required: true, readonly: current_user.present?, class: "field-control" %>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <%= form.label :first_name, class: "field-label mb-1" %>
+        <%= form.text_field :first_name, required: true, class: "field-control" %>
+      </div>
+      <div>
+        <%= form.label :last_name, class: "field-label mb-1" %>
+        <%= form.text_field :last_name, required: true, class: "field-control" %>
+      </div>
+    </div>
+    <div>
+      <%= form.label :purpose, "How would you like to participate?", class: "field-label mb-1" %>
+      <%= form.text_area :purpose, required: true, rows: 3, class: "field-control" %>
+    </div>
+    <div>
+      <%= form.label :reason, "Why would you like to join?", class: "field-label mb-1" %>
+      <%= form.text_area :reason, required: true, rows: 4, class: "field-control" %>
+    </div>
+    <div>
+      <%= form.label :document, "Supporting document (optional)", class: "field-label mb-1" %>
+      <%= form.file_field :document, class: "field-control" %>
+    </div>
+    <%= form.submit "Submit request", class: "button-primary" %>
+  <% end %>
+</section>

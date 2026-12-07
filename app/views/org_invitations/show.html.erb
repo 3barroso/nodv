@@ -1,0 +1,31 @@
+<section class="mx-auto w-full max-w-xl space-y-6">
+  <header class="border-b border-slate-200 pb-5">
+    <p class="text-sm font-semibold uppercase text-slate-500">Organization invitation</p>
+    <h1 class="mt-2 text-3xl font-bold text-slate-900">Join <%= @invitation.organization.name %></h1>
+    <p class="mt-2 text-sm text-slate-600">Invitation for <%= @invitation.email %></p>
+  </header>
+
+  <% if @existing_user && !current_user %>
+    <p class="text-sm text-slate-700">Sign in with the invited email address to accept this invitation.</p>
+    <%= link_to "Sign in to accept", new_session_path, class: "button-primary" %>
+  <% else %>
+    <% if @user&.errors&.any? %>
+      <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <ul class="list-disc pl-5"><% @user.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+      </div>
+    <% end %>
+    <%= form_with url: accept_org_invitation_path(@invitation.token), method: :post, class: "space-y-4" do |form| %>
+      <% unless current_user %>
+        <div>
+          <%= form.label :password, "Create password", class: "field-label mb-1" %>
+          <%= form.password_field :password, required: true, minlength: 8, maxlength: 72, autocomplete: "new-password", class: "field-control" %>
+        </div>
+        <div>
+          <%= form.label :password_confirmation, class: "field-label mb-1" %>
+          <%= form.password_field :password_confirmation, required: true, minlength: 8, maxlength: 72, autocomplete: "new-password", class: "field-control" %>
+        </div>
+      <% end %>
+      <%= form.submit "Accept invitation", class: "button-primary" %>
+    <% end %>
+  <% end %>
+</section>

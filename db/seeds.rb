@@ -37,7 +37,29 @@ end
 # USER REQUESTS
 # ==============================================================================
 
-puts "~~~~~~ Creating Seeded User Requests ~~~~~~"
+organization = Organization.find_or_initialize_by(slug: "safehouse")
+organization.assign_attributes(
+  name: "Safe House Center",
+  summary: "Support and resources for people affected by domestic violence and sexual assault.",
+  description: <<~MARKDOWN
+    Safe House Center supports people affected by domestic violence and sexual assault.
+
+    Services may include safety planning, advocacy, emergency shelter, counseling, and
+    connections to community resources.
+  MARKDOWN
+)
+organization.save!
+
+[
+  [ "sarah@nodv.org", true ],
+  [ "james@nodv.org", false ],
+  [ "maya@nodv.org", false ]
+].each do |email, admin|
+  org_user = organization.org_users.find_or_initialize_by(user: users.fetch(email))
+  org_user.update!(admin: admin)
+end
+
+puts "~~~~~~ Creating Seeded Organization User Requests ~~~~~~"
 
 existing_user_requests = users_data.map do |user_data|
   user = users[user_data[:email]]
@@ -45,8 +67,9 @@ existing_user_requests = users_data.map do |user_data|
     email: user_data[:email],
     first_name: user_data[:authors].first.split.first,
     last_name: user_data[:authors].first.split.last || "User",
-    purpose: "Seeded access request for #{user_data[:email]}",
-    reason: "Approved during initial database seeding.",
+    organization: organization,
+    purpose: "Contribute to the Safe House Center resource library.",
+    reason: "Approved sample membership for seeded account.",
     reviewed: true,
     approved: true,
     submitted: true,
@@ -55,7 +78,7 @@ existing_user_requests = users_data.map do |user_data|
     created_user: user
   }
 
-  request = UserRequest.find_or_initialize_by(email: request_data[:email])
+  request = organization.user_requests.find_or_initialize_by(email: request_data[:email])
   request.assign_attributes(
     first_name: request_data[:first_name],
     last_name: request_data[:last_name],
@@ -85,33 +108,11 @@ users_data.each do |user_data|
   puts "  ✓ Created user: #{user_data[:email]} with #{user_data[:authors].length} author(s)"
 end
 
-organization = Organization.find_or_initialize_by(slug: "safehouse")
-organization.assign_attributes(
-  name: "Safe House Center",
-  summary: "Support and resources for people affected by domestic violence and sexual assault.",
-  description: <<~MARKDOWN
-    Safe House Center supports people affected by domestic violence and sexual assault.
-
-  MARKDOWN
-)
-organization.save!
-
-[
-  [ "sarah@nodv.org", true ],
-  [ "james@nodv.org", false ],
-  [ "maya@nodv.org", false ]
-].each do |email, admin|
-  org_user = organization.org_users.find_or_initialize_by(user: users.fetch(email))
-  org_user.update!(admin: admin)
-end
-
 puts "  ✓ Created organization: #{organization.name} with 3 users"
 
 additional_requests = [
   {
     email: "niara@example.com",
-    password: "password123",
-    password_confirmation: "password123",
     first_name: "Nia",
     last_name: "Lopez",
     purpose: "Access the resource library",
@@ -120,8 +121,6 @@ additional_requests = [
   },
   {
     email: "omar@example.com",
-    password: "password123",
-    password_confirmation: "password123",
     first_name: "Omar",
     last_name: "Singh",
     purpose: "Submit and manage resources",
@@ -130,8 +129,6 @@ additional_requests = [
   },
   {
     email: "talia@example.com",
-    password: "password123",
-    password_confirmation: "password123",
     first_name: "Tia",
     last_name: "Brooks",
     purpose: "Review and contribute content",
@@ -142,7 +139,7 @@ additional_requests = [
 
 additional_requests.each do |request_data|
   # Avoid duplicate pending requests causing validation failures.
-  request = UserRequest.find_or_initialize_by(email: request_data[:email])
+  request = organization.user_requests.find_or_initialize_by(email: request_data[:email])
   request.assign_attributes(request_data)
   # Use validate: false during seeding so existing app validations (unique pending request) don't break db setup.
   if request.persisted?
@@ -150,7 +147,7 @@ additional_requests.each do |request_data|
   else
     request.save!(validate: false)
     puts "  ✓ Created pending request for: #{request.email}"
-    puts "  ✓ Created associated user: #{request.created_user.present?}"
+    puts "  ✓ Account creation is available after invitation acceptance"
   end
 end
 
@@ -169,7 +166,8 @@ end
 
 last_request = UserRequest.last
 retry_request = UserRequest.new(
-  email: last_request.created_user.email,
+  organization: organization,
+  email: last_request.email,
   first_name: last_request.first_name,
   last_name: last_request.last_name,
   purpose: "Help families",

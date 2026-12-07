@@ -23,10 +23,19 @@ Rails.application.routes.draw do
   end
 
   resources :authors, only: [ :show ]
-  resources :user_requests, only: [ :new, :create ]
+
+  resources :organizations, only: [], path: "", param: :slug do
+    get "join", on: :member, to: "user_requests#new", as: :join
+    post "join", on: :member, to: "user_requests#create"
+    resources :user_requests, controller: "organization_user_requests", only: [ :index, :show, :update ], shallow: true
+    resources :invitations, controller: "org_invitations", only: [ :index, :create, :destroy ], shallow: true
+  end
+
+  get "/invitations/:token", to: "org_invitations#show", as: :org_invitation
+  post "/invitations/:token/accept", to: "org_invitations#accept", as: :accept_org_invitation
 
   namespace :admin do
-    resources :organizations, only: [:create, :destroy, :edit, :new, :update ]
+    resources :organizations, only: [ :create, :destroy, :edit, :new, :update ]
 
     resources :phases, only: [ :index, :create, :destroy, :edit, :new, :update ] do
       member do
@@ -40,7 +49,6 @@ Rails.application.routes.draw do
 
     resources :authors
     resources :users
-    resources :user_requests, only: [ :destroy, :edit, :index, :update, :show ]
   end
 
   get "/:slug", to: "organizations#show", as: :organization_root

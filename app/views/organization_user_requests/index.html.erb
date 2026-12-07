@@ -1,0 +1,23 @@
+<section class="w-full space-y-6">
+  <header class="border-b border-slate-200 pb-5">
+    <h1 class="text-3xl font-bold text-slate-900">Membership requests</h1>
+    <p class="mt-2 text-sm text-slate-600"><%= @organization.name %></p>
+  </header>
+
+  <% if @user_requests.any? %>
+    <ul class="divide-y divide-slate-200">
+      <% @user_requests.each do |user_request| %>
+        <li class="flex flex-wrap items-start justify-between gap-4 py-5">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900"><%= link_to "#{user_request.first_name} #{user_request.last_name}", user_request_path(user_request), class: "hover:text-blue-700" %></h2>
+            <p class="mt-1 text-sm text-slate-600"><%= user_request.email %></p>
+            <p class="mt-1 text-sm text-slate-500"><%= user_request.purpose %></p>
+          </div>
+          <p class="text-sm font-medium <%= user_request.pending? ? 'text-amber-700' : user_request.approved? ? 'text-green-700' : 'text-slate-500' %>"><%= user_request.pending? ? "Pending" : user_request.approved? ? "Approved" : user_request.reviewed? ? "Declined" : "Draft" %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="py-8 text-center text-sm text-slate-500">There are no membership requests.</p>
+  <% end %>
+</section>

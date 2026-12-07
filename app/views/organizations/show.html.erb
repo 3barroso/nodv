@@ -8,6 +8,15 @@
     <% if @organization.description.present? %>
       <div class="prose mt-4 max-w-3xl text-gray-700"><%= sanitize(Commonmarker.to_html(@organization.description, options: { parse: { smart: true }, extension: { table: true, strikethrough: true } })) %></div>
     <% end %>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <% unless @organization.org_users.exists?(user: current_user) %>
+        <%= link_to "Request to join", join_organization_path(@organization.slug), class: "button-primary" %>
+      <% end %>
+      <% if @organization.manageable_by?(current_user) %>
+        <%= link_to "Membership requests", organization_user_requests_path(@organization.slug), class: "button-secondary" %>
+        <%= link_to "Invitations", organization_invitations_path(@organization.slug), class: "button-secondary" %>
+      <% end %>
+    </div>
   </header>
 
   <section aria-label="Organization phases">

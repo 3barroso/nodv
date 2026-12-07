@@ -17,8 +17,6 @@ class Admin::UsersController < Admin::BaseController
     @total_authors = Author.count
     @total_resources = Resource.count
     @avg_resources_per_user = @total_users.positive? ? (@total_resources.to_f / @total_users).round(2) : 0
-    @total_pending_user_requests = UserRequest.pending.size
-
     # Simple pagination
     per_page = 20
     page = params[:page].to_i > 0 ? params[:page].to_i : 1

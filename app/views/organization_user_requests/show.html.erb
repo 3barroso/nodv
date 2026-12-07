@@ -1,0 +1,31 @@
+<section class="mx-auto w-full max-w-3xl space-y-6">
+  <header class="border-b border-slate-200 pb-5">
+    <p class="text-sm font-semibold uppercase text-slate-500"><%= @organization.name %></p>
+    <h1 class="mt-2 text-3xl font-bold text-slate-900"><%= @user_request.first_name %> <%= @user_request.last_name %></h1>
+    <p class="mt-1 text-sm text-slate-600"><%= @user_request.email %></p>
+  </header>
+
+  <dl class="space-y-4">
+    <div><dt class="field-label">How they want to participate</dt><dd class="mt-1 text-slate-700"><%= @user_request.purpose %></dd></div>
+    <div><dt class="field-label">Reason for joining</dt><dd class="mt-1 whitespace-pre-line text-slate-700"><%= @user_request.reason %></dd></div>
+  </dl>
+
+  <% if @user_request.pending? %>
+    <%= form_with model: @user_request, url: user_request_path(@user_request), method: :patch, class: "space-y-4 border-t border-slate-200 pt-5" do |form| %>
+      <div>
+        <%= form.label :rejection_reason, "Decline reason (optional)", class: "field-label mb-1" %>
+        <%= form.text_area :rejection_reason, rows: 3, class: "field-control" %>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <%= form.button "Approve and create invite", name: "user_request[approved]", value: "1", class: "button-primary" %>
+        <%= form.button "Decline request", name: "user_request[approved]", value: "0", class: "button-secondary" %>
+      </div>
+    <% end %>
+  <% elsif @user_request.approved? && (invitation = @user_request.org_invitations.order(created_at: :desc).first) %>
+    <div class="border-t border-slate-200 pt-5">
+      <h2 class="text-lg font-semibold text-slate-900">Invitation</h2>
+      <p class="mt-2 break-all text-sm text-blue-700"><%= org_invitation_url(invitation.token) %></p>
+      <p class="mt-1 text-sm text-slate-500">Expires <%= l(invitation.expires_at, format: :long) %></p>
+    </div>
+  <% end %>
+</section>
