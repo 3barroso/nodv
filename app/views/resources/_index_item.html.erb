@@ -4,8 +4,10 @@
     <p class="mt-1 text-sm text-slate-600"><%= resource.summary.presence || "No summary available." %></p>
     <p class="mt-1 text-sm text-slate-600">
       <span class="font-medium text-slate-700">Phase:</span>
-      <% if resource.phases.any? %>
-        <%= safe_join(resource.phases.map { |phase| link_to(phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name, phase_path(phase), class: "text-blue-700 hover:text-blue-800") }, ", ") %>
+      <% phases = resource.phases.to_a %>
+      <% phases &= local_assigns[:phase_scope].to_a if local_assigns.key?(:phase_scope) %>
+      <% if phases.any? %>
+        <%= safe_join(phases.map { |phase| link_to(phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name, phase_path(phase), class: "text-blue-700 hover:text-blue-800") }, ", ") %>
       <% else %>
         Not assigned
       <% end %>

@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
 
+  resources :organizations, only: [ :index, :show ], param: :slug
   resources :phases, only: [ :index, :show ]
   resources :resources, only: [ :index, :show ] do
     get :pdf, on: :member
@@ -25,6 +26,8 @@ Rails.application.routes.draw do
   resources :user_requests, only: [ :new, :create ]
 
   namespace :admin do
+    resources :organizations, only: [:create, :destroy, :edit, :new, :update ]
+
     resources :phases, only: [ :index, :create, :destroy, :edit, :new, :update ] do
       member do
         patch :move_up
@@ -39,4 +42,6 @@ Rails.application.routes.draw do
     resources :users
     resources :user_requests, only: [ :destroy, :edit, :index, :update, :show ]
   end
+
+  get "/:slug", to: "organizations#show", as: :organization_root
 end
