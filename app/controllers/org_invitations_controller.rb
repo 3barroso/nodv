@@ -64,7 +64,7 @@ class OrgInvitationsController < ApplicationController
   private
 
   def set_organization
-    @organization = @invitation&.organization || Organization.find_by!(slug: params[:organization_slug])
+    @organization = @invitation&.organization || Organization.find_by(slug: params[:organization_slug])|| Organization.find_by(slug: params[:organization_slug]) || Organization.find_by(id: params[:organization_slug])
   end
 
   def authorize_organization

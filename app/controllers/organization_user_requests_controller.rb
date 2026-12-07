@@ -31,7 +31,7 @@ class OrganizationUserRequestsController < ApplicationController
   private
 
   def set_organization
-    @organization = @user_request&.organization || Organization.find_by!(slug: params[:organization_slug])
+    @organization = @user_request&.organization || Organization.find_by(slug: params[:organization_slug]) || Organization.find_by(id: params[:organization_slug])
   end
 
   def authorize_organization
