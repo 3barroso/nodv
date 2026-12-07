@@ -32,6 +32,9 @@ RSpec.describe 'Phases', type: :request do
       expect(response.body).to include(resource_path(parent_resource), resource_path(sub_resource), resource_path(second_sub_resource))
 
       document = Nokogiri::HTML(response.body)
+      expect(document.at_css('#phase_sections_list')['data-controller']).to include('phase-sticky')
+      expect(document.css('[data-phase-sticky-root="true"] [data-phase-sticky-target="rootHeader"]').count).to eq(Phase.main_phases.count)
+      expect(document.css('[data-phase-sticky-subphase="true"] [data-phase-sticky-target="subphaseHeader"]').count).to eq(Phase.sub_phases.count)
       expect(document.at_css('button[aria-label="Collapse all"]')&.text).to include('Collapse all')
       expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(Phase.count)
       expect(document.at_css("h2 a[href='#{phase_path(first_phase)}']")&.text).to eq(first_phase.name)
