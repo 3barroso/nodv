@@ -1,4 +1,6 @@
 class PhasesController < ApplicationController
+  SORT_OPTIONS = %w[ position name_asc name_desc ].freeze
+
   allow_unauthenticated_access only: %i[ index show ]
 
   def index
@@ -6,11 +8,11 @@ class PhasesController < ApplicationController
     @audience_types = AudienceType.order(:name)
     @phase_id = Phase.main_phases.where(id: params[:phase_id]).pick(:id)&.to_s
     @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
-    @sort = %w[ position name_asc name_desc ].include?(params[:sort]) ? params[:sort] : "position"
+    @sort = SORT_OPTIONS.include?(params[:sort]) ? params[:sort] : "position"
 
     phases = Phase.main_phases.includes(:sub_phases)
     phases = phases.where(id: @phase_id) if @phase_id.present?
-    @phases = ordered_phases(phases.to_a)
+    @phases = phases.order(order_clause_for_sort(@sort)).to_a
 
     phase_ids = @phases.flat_map do |phase|
       [ phase.id, *phase.sub_phases.map(&:id) ]
@@ -36,9 +38,9 @@ class PhasesController < ApplicationController
     end
 
     @sub_phases_by_parent_id = @phases.each_with_object({}) do |phase, sub_phases_by_parent_id|
-      sub_phases = ordered_phases(phase.sub_phases.to_a)
-      sub_phases.select! { |sub_phase| @phase_resources_by_phase_id.key?(sub_phase.id) } if @audience_type_id.present?
-      sub_phases_by_parent_id[phase.id] = sub_phases
+      ordered_sub_phases = phase.sub_phases.order(:position).to_a
+      filter_sub_phases_by_audience_type!(ordered_sub_phases) if @audience_type_id.present?
+      sub_phases_by_parent_id[phase.id] = ordered_sub_phases
     end
     @resource_count = @phase_resources_by_phase_id.values.flatten.map(&:resource_id).uniq.size
   end
@@ -61,14 +63,19 @@ class PhasesController < ApplicationController
 
   private
 
-  def ordered_phases(phases)
-    case @sort
+  # Filters sub_phases in-place to only those with resources matching the selected audience type.
+  def filter_sub_phases_by_audience_type!(sub_phases)
+    sub_phases.select! { |sub_phase| @phase_resources_by_phase_id.key?(sub_phase.id) }
+  end
+
+  def order_clause_for_sort(sort)
+    case sort
     when "name_asc"
-      phases.sort_by(&:name)
+      { name: :asc }
     when "name_desc"
-      phases.sort_by(&:name).reverse
+      { name: :desc }
     else
-      phases.sort_by(&:position)
+      { position: :asc }
     end
   end
 end
