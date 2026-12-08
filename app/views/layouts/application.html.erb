@@ -30,9 +30,11 @@
       <%= link_to "Organizations", organizations_path %>
       <% if authenticated? %>
         <%= link_to "Resources (admin)", admin_resources_path %>
-        <%= link_to "Phases (admin)", admin_phases_path %>
+        <% if current_user.admin? %>
+          <%= link_to "Phases (admin)", admin_phases_path %>
+          <%= link_to "Users", admin_users_path, if: current_user.admin? %>
+        <% end %>
         <%= link_to "Profile", admin_user_path(current_user.id) %>
-        <%= link_to "Users", admin_users_path, if: current_user.admin? %>
         <%= link_to "Log Out", session_path, method: :delete, data: { turbo_method: :delete }  %>
       <% else %>
           <%= link_to "Login", new_session_path %>
@@ -54,6 +56,10 @@
         </span>
       </div>
     </nav>
+
+    <% if @organization.present? %>
+      <%= render "layouts/organization_navigation", organization: @organization %>
+    <% end %>
 
     <aside class="support-banner" role="note" aria-label="Emergency support" data-controller="banner-dismiss">
       <button type="button" class="support-banner-dismiss" aria-label="Dismiss emergency support notice" data-action="banner-dismiss#dismiss">

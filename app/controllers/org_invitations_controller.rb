@@ -1,7 +1,7 @@
 class OrgInvitationsController < ApplicationController
   allow_unauthenticated_access only: [ :show, :accept ]
   before_action :set_invitation, only: [ :show, :accept, :destroy ]
-  before_action :set_organization, only: [ :index, :create, :destroy ]
+  before_action :set_organization
   before_action :authorize_organization, only: [ :index, :create, :destroy ]
 
   def index
@@ -64,7 +64,7 @@ class OrgInvitationsController < ApplicationController
   private
 
   def set_organization
-    @organization = @invitation&.organization || Organization.find_by(slug: params[:organization_slug])|| Organization.find_by(slug: params[:organization_slug]) || Organization.find_by(id: params[:organization_slug])
+    @organization = @invitation&.organization || Organization.find_by(slug: params[:organization_slug]) || Organization.find_by(id: params[:organization_slug])
   end
 
   def authorize_organization
