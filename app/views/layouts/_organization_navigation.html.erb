@@ -4,7 +4,7 @@
   <%= link_to "Resources", resources_organization_path(organization.slug), aria: (current_page?(resources_organization_path(organization.slug)) ? { current: "page" } : {}) %>
   <% if organization.manageable_by?(current_user) %>
     <%= link_to "Members", members_organization_path(organization.slug), aria: (current_page?(members_organization_path(organization.slug)) ? { current: "page" } : {}) %>
-    <%= link_to "Requests", organization_user_requests_path(organization.slug) %>
+    <%# link_to "Requests", organization_user_requests_path(organization.slug) %>
     <%= link_to "Invitations", organization_invitations_path(organization.slug), aria: (current_page?(organization_invitations_path(organization.slug)) ? { current: "page" } : {}) %>
   <% end %>
 </nav>
