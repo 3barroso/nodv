@@ -28,10 +28,11 @@ RSpec.describe Resource, type: :model do
   describe '#markdown_content' do
     it 'renders the Action Text plain-text body as Markdown' do
       resource = Resource.new
-      resource.description = "## Frequently asked questions\n\n**Important** details."
+      resource.description = "## Frequently asked questions & support\n\n**Important** details."
 
-      expect(resource.markdown_content).to include('<h2')
+      expect(resource.markdown_content).to include('<h2>Frequently asked questions &amp; support</h2>')
       expect(resource.markdown_content).to include('<strong>Important</strong>')
+      expect(resource.markdown_content).not_to include('**Important**')
     end
 
     it 'preserves formatting saved by the rich-text editor' do

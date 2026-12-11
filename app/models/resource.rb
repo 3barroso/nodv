@@ -24,7 +24,8 @@ class Resource < ApplicationRecord
     return if self.description.blank?
 
     body = self.description.body
-    return body.to_html unless body.to_html == body.to_plain_text
+    plain_text_html = ActionText::Content.new(body.to_plain_text).to_html
+    return body.to_html unless body.to_html == plain_text_html
 
     Commonmarker.to_html(body.to_plain_text, options: {
       parse: { smart: true },
