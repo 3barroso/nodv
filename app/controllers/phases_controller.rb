@@ -1,6 +1,4 @@
 class PhasesController < ApplicationController
-  SORT_OPTIONS = %w[ position name_asc name_desc ].freeze
-
   allow_unauthenticated_access only: %i[ index show ]
 
   def index
@@ -8,14 +6,19 @@ class PhasesController < ApplicationController
     @audience_types = AudienceType.order(:name)
     @phase_id = Phase.main_phases.where(id: params[:phase_id]).pick(:id)&.to_s
     @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
-    @sort = SORT_OPTIONS.include?(params[:sort]) ? params[:sort] : "position"
-
-    phases = Phase.main_phases.includes(:sub_phases)
+    phases = Phase.main_phases
     phases = phases.where(id: @phase_id) if @phase_id.present?
-    @phases = phases.order(order_clause_for_sort(@sort)).to_a
+    @phases = phases.to_a
+
+    root_phase_ids = @phases.map(&:id)
+    loaded_sub_phases_by_parent_id = if root_phase_ids.any?
+      Phase.where(parent_id: root_phase_ids).order(:position).to_a.group_by(&:parent_id)
+    else
+      {}
+    end
 
     phase_ids = @phases.flat_map do |phase|
-      [ phase.id, *phase.sub_phases.map(&:id) ]
+      [ phase.id, *loaded_sub_phases_by_parent_id.fetch(phase.id, []).map(&:id) ]
     end
     @phase_resources_by_phase_id = if phase_ids.any?
       phase_resources = PhaseResource.includes(resource: :audience_types)
@@ -37,22 +40,20 @@ class PhasesController < ApplicationController
       @phases.select! { |phase| matching_root_ids.include?(phase.id) }
     end
 
-    @sub_phases_by_parent_id = @phases.each_with_object({}) do |phase, sub_phases_by_parent_id|
-      ordered_sub_phases = phase.sub_phases.order(:position).to_a
+    @sub_phases_by_parent_id = @phases.each_with_object({}) do |phase, result|
+      ordered_sub_phases = loaded_sub_phases_by_parent_id.fetch(phase.id, [])
       filter_sub_phases_by_audience_type!(ordered_sub_phases) if @audience_type_id.present?
-      sub_phases_by_parent_id[phase.id] = ordered_sub_phases
+      result[phase.id] = ordered_sub_phases
     end
     @resource_count = @phase_resources_by_phase_id.values.flatten.map(&:resource_id).uniq.size
   end
 
   def show
-    @phase = Phase.includes(
-      resources: :audience_types,
-      sub_phases: { resources: :audience_types }
-    ).find(params[:id])
+    @phase = Phase.includes(resources: :audience_types).find(params[:id])
 
-    @sub_phases = @phase.sub_phases.includes(resources: :audience_types).order(:position)
+    @sub_phases = @phase.sub_phases.order(:position).to_a
     @resource_sort = %w[ name_asc name_desc updated_at_desc updated_at_asc ].include?(params[:resource_sort]) ? params[:resource_sort] : "name_asc"
+    @sub_phase_resources_by_id = load_sub_phase_resources
     if @resource_sort.start_with?("updated_at")
       direction = @resource_sort.end_with?("_asc") ? :asc : :desc
       @phase_resources = @phase.resources.includes(:audience_types).order(updated_at: direction, id: direction)
@@ -63,19 +64,28 @@ class PhasesController < ApplicationController
 
   private
 
+  def load_sub_phase_resources
+    return {} if @sub_phases.empty?
+
+    order = if @resource_sort.start_with?("updated_at")
+      direction = @resource_sort.end_with?("_asc") ? "ASC" : "DESC"
+      "resources.updated_at #{direction}, resources.id #{direction}"
+    else
+      direction = @resource_sort == "name_desc" ? "DESC" : "ASC"
+      "resources.name #{direction}, resources.id ASC"
+    end
+
+    PhaseResource.includes(resource: :audience_types)
+      .joins(:resource)
+      .where(phase_id: @sub_phases.map(&:id))
+      .order(order)
+      .group_by(&:phase_id)
+      .transform_values { |phase_resources| phase_resources.map(&:resource) }
+  end
+
   # Filters sub_phases in-place to only those with resources matching the selected audience type.
   def filter_sub_phases_by_audience_type!(sub_phases)
     sub_phases.select! { |sub_phase| @phase_resources_by_phase_id.key?(sub_phase.id) }
   end
 
-  def order_clause_for_sort(sort)
-    case sort
-    when "name_asc"
-      { name: :asc }
-    when "name_desc"
-      { name: :desc }
-    else
-      { position: :asc }
-    end
-  end
 end

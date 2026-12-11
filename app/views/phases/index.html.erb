@@ -3,8 +3,8 @@
     <h1 class="text-3xl font-bold text-slate-900">Phases</h1>
   </header>
 
-  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-label="Filter phases">
-      <%= form_with url: phases_path, method: :get, class: "grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end" do %>
+    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-label="Filter phases">
+      <%= form_with url: phases_path, method: :get, class: "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-end" do %>
         <div>
           <%= label_tag :phase_id, "Phase", class: "field-label mb-1" %>
           <%= select_tag :phase_id, options_for_select([["All phases", ""]] + @phase_options, @phase_id), class: "filter-control" %>
@@ -13,11 +13,6 @@
         <div>
           <%= label_tag :audience_type_id, "Audience", class: "field-label mb-1" %>
           <%= select_tag :audience_type_id, options_for_select([["All audiences", ""]] + @audience_types.map { |audience_type| [audience_type.name, audience_type.id] }, @audience_type_id), class: "filter-control" %>
-        </div>
-
-        <div>
-          <%= label_tag :sort, "Order", class: "field-label mb-1" %>
-          <%= select_tag :sort, options_for_select([["Position", "position"], ["Name A-Z", "name_asc"], ["Name Z-A", "name_desc"]], @sort), class: "filter-control" %>
         </div>
 
         <div class="flex gap-2">

@@ -75,12 +75,7 @@
 
       <div class="mt-6 space-y-6">
         <% @sub_phases.each do |sub_phase| %>
-          <% sub_phase_resources = if @resource_sort.start_with?("updated_at")
-            direction = @resource_sort.end_with?("_asc") ? :asc : :desc
-            sub_phase.resources.order(updated_at: direction, id: direction)
-          else
-            sub_phase.resources.order(name: @resource_sort == "name_desc" ? :desc : :asc)
-          end %>
+          <% sub_phase_resources = @sub_phase_resources_by_id.fetch(sub_phase.id, []) %>
           <article class="rounded-xl border border-slate-200 bg-slate-50 p-5" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub_phase.name %>">
             <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div>
@@ -97,7 +92,7 @@
                 <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= sub_phase.name %> section" class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
                   <span aria-hidden="true" data-phase-disclosure-target="icon" class="size-2 rotate-180 border-b-2 border-r-2 border-current transition-transform"></span>
                 </button>
-                <span class="font-semibold text-slate-900"><%= sub_phase_resources.count %></span> resource<%= 's' if sub_phase_resources.count != 1 %>
+                <span class="font-semibold text-slate-900"><%= sub_phase_resources.size %></span> resource<%= 's' if sub_phase_resources.size != 1 %>
               </div>
             </div>
 
