@@ -52,5 +52,67 @@ RSpec.describe 'Organizations', type: :request do
         expect(phase_list).not_to include('Other Organization Phase', 'Public Phase')
       end
     end
+
+    it 'filters the phase tree by an organization phase and audience' do
+      organization = create(:organization, slug: 'filtered-phase-owner')
+      matching_phase = create(:phase, name: 'Matching Org Phase', organization: organization)
+      matching_sub_phase = create(:phase, name: 'Matching Org Sub-Phase', parent: matching_phase, organization: organization)
+      hidden_phase = create(:phase, name: 'Hidden Org Phase', organization: organization)
+      other_organization = create(:organization, slug: 'unrelated-phase-owner')
+      create(:phase, name: 'Other Org Phase', organization: other_organization)
+      audience = create(:audience_type, name: 'Organization Audience')
+      other_audience = create(:audience_type, name: 'Different Audience')
+      owner = create(:user, email: 'organization-phase-index@example.com')
+      matching_resource = create(:resource, name: 'Matching Org Resource', status: :published, author: owner.authors.first)
+      hidden_resource = create(:resource, name: 'Hidden Org Resource', status: :published, author: owner.authors.first)
+      create(:phase_resource, phase: matching_sub_phase, resource: matching_resource)
+      create(:phase_resource, phase: hidden_phase, resource: hidden_resource)
+      create(:resource_audience_type, resource: matching_resource, audience_type: audience)
+      create(:resource_audience_type, resource: hidden_resource, audience_type: other_audience)
+
+      get phases_organization_path(organization.slug), params: {
+        phase_id: matching_phase.id,
+        audience_type_id: audience.id
+      }
+
+      expect(response).to have_http_status(:ok)
+      phase_sections = Nokogiri::HTML(response.body).at_css('#phase_sections_list')
+      expect(phase_sections.text).to include(matching_phase.name, matching_sub_phase.name, matching_resource.name)
+      expect(phase_sections.text).not_to include(hidden_phase.name, hidden_resource.name, 'Other Org Phase')
+      expect(phase_sections['data-controller']).to include('phase-sections', 'phase-sticky')
+    end
+  end
+
+  describe 'GET /:slug/resources' do
+    it 'uses the public resource filters while staying scoped to the organization' do
+      organization = create(:organization, slug: 'resource-owner')
+      phase = create(:phase, name: 'Organization Planning', organization: organization)
+      sub_phase = create(:phase, name: 'Organization Preparation', parent: phase, organization: organization)
+      other_organization = create(:organization, slug: 'other-resource-owner')
+      other_phase = create(:phase, name: 'Other Organization Phase', organization: other_organization)
+      audience = create(:audience_type, name: 'Resource Audience')
+      owner = create(:user, email: 'organization-resource-index@example.com')
+      matching_resource = create(:resource, name: 'Organization Match', status: :published, author: owner.authors.first)
+      other_phase_resource = create(:resource, name: 'Other Phase Resource', status: :published, author: owner.authors.first)
+      unassociated_resource = create(:resource, name: 'Unassociated Resource', status: :published, author: owner.authors.first)
+      [ matching_resource, other_phase_resource, unassociated_resource ].each do |resource|
+        organization.org_resources.create!(resource: resource)
+        create(:resource_audience_type, resource: resource, audience_type: audience)
+      end
+      create(:phase_resource, phase: sub_phase, resource: matching_resource)
+      create(:phase_resource, phase: other_phase, resource: other_phase_resource)
+
+      get resources_organization_path(organization.slug), params: {
+        phase_id: phase.id,
+        audience_type_id: audience.id
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(matching_resource.name, 'Filter resources', 'Organization Planning')
+      expect(response.body).not_to include(other_phase_resource.name, unassociated_resource.name, 'Other Organization Phase')
+      phase_options = Nokogiri::HTML(response.body).css('#phase_id option').map(&:text)
+      expect(phase_options).to include('All phases', phase.name)
+      expect(phase_options).not_to include(other_phase.name, sub_phase.name)
+    end
   end
 end

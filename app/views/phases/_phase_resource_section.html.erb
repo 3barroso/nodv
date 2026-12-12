@@ -12,7 +12,7 @@
           <h2 class="text-2xl font-semibold text-slate-900"><%= link_to phase.name, phase_path(phase), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h2>
         <% end %>
         <div class="max-w-3xl">
-          <%= render "phase_description", phase: phase %>
+          <%= render "phases/phase_description", phase: phase %>
         </div>
       </div>
     </div>
@@ -37,7 +37,7 @@
       <% end %>
 
       <% local_assigns.fetch(:sub_phases, []).each do |sub_phase| %>
-        <%= render "phase_resource_section", phase: sub_phase, phase_resources: @phase_resources_by_phase_id.fetch(sub_phase.id, []), nested: true %>
+        <%= render "phases/phase_resource_section", phase: sub_phase, phase_resources: @phase_resources_by_phase_id.fetch(sub_phase.id, []), nested: true %>
       <% end %>
   </div>
 </section>

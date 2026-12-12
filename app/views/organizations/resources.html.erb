@@ -1,16 +1,24 @@
-<section class="w-full space-y-6">
+<section class="w-full space-y-8">
   <header class="border-b border-slate-200 pb-5">
     <h1 class="text-3xl font-bold text-slate-900">Resources</h1>
-    <p class="mt-2 text-sm text-slate-600"><%= @organization.name %></p>
+    <p class="mt-2 text-sm text-slate-600">Browse published resources for <%= @organization.name %> by phase and audience.</p>
   </header>
 
-  <% if @resources.any? %>
-    <ul class="divide-y divide-slate-200">
-      <% @resources.each do |resource| %>
-        <%= render "resources/index_item", resource: resource, phase_scope: @organization.phases %>
-      <% end %>
-    </ul>
-  <% else %>
-    <p class="py-8 text-center text-sm text-slate-500">No published resources are associated with this organization.</p>
-  <% end %>
+  <%= render "resources/filters", index_path: resources_organization_path(@organization.slug), phase_options: @phase_options, audience_types: @audience_types, selected_phase_id: @phase_id, selected_audience_type_id: @audience_type_id, selected_sort: @sort, resource_count: @resources.size %>
+
+  <section aria-label="Published resources">
+    <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+      <h2 class="text-xl font-semibold text-slate-900">Resources</h2>
+    </div>
+
+    <% if @resources.any? %>
+      <ul class="divide-y divide-slate-200">
+        <% @resources.each do |resource| %>
+          <%= render "resources/index_item", resource: resource, phase_scope: @organization.phases %>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="py-8 text-center text-sm text-slate-500">No published resources match these filters.</p>
+    <% end %>
+  </section>
 </section>
