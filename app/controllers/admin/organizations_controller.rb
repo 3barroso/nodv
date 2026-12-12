@@ -2,7 +2,7 @@ class Admin::OrganizationsController < Admin::BaseController
   before_action :require_admin, only: [ :index, :new, :create, :destroy ]
   before_action :set_organization, except: [ :create, :new, :index ]
   before_action :ensure_org_access, only: [ :edit, :update, :preview ]
-  before_action :require_admin, only: [ :new, :create, :destroy ]  
+  before_action :require_admin, only: [ :new, :create, :destroy ]
 
   def create
     @organization = Organization.new(org_params)
