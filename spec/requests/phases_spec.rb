@@ -2,6 +2,21 @@ require 'rails_helper'
 
 RSpec.describe 'Phases', type: :request do
   describe 'GET /phases' do
+    it 'lists only public phases and their public sub-phases' do
+      organization = create(:organization)
+      public_phase = create(:phase, name: 'Public Phase')
+      public_sub_phase = create(:phase, name: 'Public Sub-Phase', parent: public_phase)
+      organization_phase = create(:phase, name: 'Organization Phase', organization: organization)
+      create(:phase, name: 'Organization Sub-Phase', parent: organization_phase, organization: organization)
+
+      get phases_path
+
+      expect(response).to have_http_status(:ok)
+      phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list).to include(public_phase.name, public_sub_phase.name)
+      expect(phase_list).not_to include(organization_phase.name, 'Organization Sub-Phase')
+    end
+
     it 'lists phases by position with published resources under parents and sub-phases' do
       first_phase = create(:phase, name: 'Zulu First Phase')
       sub_phase = create(:phase, name: 'Nested Sub-Phase', parent: first_phase)

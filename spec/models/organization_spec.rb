@@ -11,22 +11,21 @@ RSpec.describe Organization, type: :model do
     expect(build(:organization, slug: nil)).not_to be_valid
   end
 
-  it 'connects users, phases, and resources through their join models' do
+  it 'connects users and resources through join models and owns phases directly' do
     organization = create(:organization)
     user = create(:user)
-    phase = create(:phase)
+    phase = create(:phase, organization: organization)
     resource_owner = create(:user, email: 'organization-resource-owner@example.com')
     resource = create(:resource, author: resource_owner.authors.first)
 
     organization.org_users.create!(user: user)
-    organization.org_phases.create!(phase: phase)
     organization.org_resources.create!(resource: resource)
 
     expect(organization.users).to contain_exactly(user)
     expect(organization.phases).to contain_exactly(phase)
     expect(organization.resources).to contain_exactly(resource)
     expect(user.organizations).to contain_exactly(organization)
-    expect(phase.organizations).to contain_exactly(organization)
+    expect(phase.organization).to eq(organization)
     expect(resource.organizations).to contain_exactly(organization)
   end
 end

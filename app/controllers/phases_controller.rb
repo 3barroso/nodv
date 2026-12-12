@@ -2,17 +2,17 @@ class PhasesController < ApplicationController
   allow_unauthenticated_access only: %i[ index show ]
 
   def index
-    @phase_options = Phase.main_phases.order(:name).map { |phase| [ phase.name, phase.id ] }
+    @phase_options = Phase.public_phases.main_phases.order(:name).map { |phase| [ phase.name, phase.id ] }
     @audience_types = AudienceType.order(:name)
-    @phase_id = Phase.main_phases.where(id: params[:phase_id]).pick(:id)&.to_s
+    @phase_id = Phase.public_phases.main_phases.where(id: params[:phase_id]).pick(:id)&.to_s
     @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
-    phases = Phase.main_phases
+    phases = Phase.public_phases.main_phases
     phases = phases.where(id: @phase_id) if @phase_id.present?
     @phases = phases.to_a
 
     root_phase_ids = @phases.map(&:id)
     loaded_sub_phases_by_parent_id = if root_phase_ids.any?
-      Phase.where(parent_id: root_phase_ids).order(:position).to_a.group_by(&:parent_id)
+      Phase.public_phases.where(parent_id: root_phase_ids).order(:position).to_a.group_by(&:parent_id)
     else
       {}
     end
@@ -87,5 +87,4 @@ class PhasesController < ApplicationController
   def filter_sub_phases_by_audience_type!(sub_phases)
     sub_phases.select! { |sub_phase| @phase_resources_by_phase_id.key?(sub_phase.id) }
   end
-
 end

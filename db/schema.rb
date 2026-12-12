@@ -86,16 +86,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
     t.index ["user_request_id"], name: "index_org_invitations_on_user_request_id"
   end
 
-  create_table "org_phases", force: :cascade do |t|
-    t.bigint "organization_id", null: false
-    t.bigint "phase_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["organization_id", "phase_id"], name: "index_org_phases_on_organization_id_and_phase_id", unique: true
-    t.index ["organization_id"], name: "index_org_phases_on_organization_id"
-    t.index ["phase_id"], name: "index_org_phases_on_phase_id"
-  end
-
   create_table "org_resources", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.bigint "resource_id", null: false
@@ -146,6 +136,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
     t.integer "position"
     t.text "summary"
     t.datetime "updated_at", null: false
+    t.bigint "organization_id"
+    t.index ["organization_id"], name: "index_phases_on_organization_id"
     t.index ["parent_id"], name: "index_phases_on_parent_id"
   end
 
@@ -219,14 +211,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
   add_foreign_key "org_invitations", "organizations"
   add_foreign_key "org_invitations", "user_requests"
   add_foreign_key "org_invitations", "users", column: "invited_by_id"
-  add_foreign_key "org_phases", "organizations"
-  add_foreign_key "org_phases", "phases"
   add_foreign_key "org_resources", "organizations"
   add_foreign_key "org_resources", "resources"
   add_foreign_key "org_users", "organizations"
   add_foreign_key "org_users", "users"
   add_foreign_key "phase_resources", "phases"
   add_foreign_key "phase_resources", "resources"
+  add_foreign_key "phases", "organizations"
   add_foreign_key "phases", "phases", column: "parent_id"
   add_foreign_key "resource_audience_types", "audience_types"
   add_foreign_key "resource_audience_types", "resources"

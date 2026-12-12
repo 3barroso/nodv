@@ -133,15 +133,13 @@ class OrganizationPhaseTemplate
     phase = organization.phases.find_by(name: phase_data[:name], parent_id: parent&.id)
     return phase if phase
 
-    phase = Phase.create!(
+    organization.phases.create!(
       name: phase_data[:name],
       summary: phase_data[:summary],
       description: phase_data[:resource_types].presence,
       parent: parent,
       position: position
     )
-    organization.org_phases.create!(phase: phase)
-    phase
   end
   private_class_method :find_or_create_phase
 end

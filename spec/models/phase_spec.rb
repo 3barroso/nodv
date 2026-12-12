@@ -26,4 +26,14 @@ RSpec.describe Phase, type: :model do
     expect(phase.manageable_by?(create(:user, email: 'phase-user@example.com'))).to be(false)
     expect(phase.manageable_by?(create(:user, email: 'phase-admin@example.com', admin: true))).to be(true)
   end
+
+  it 'scopes public phases separately from organization phases' do
+    organization = create(:organization)
+    public_phase = create(:phase)
+    organization_phase = create(:phase, organization: organization)
+
+    expect(Phase.public_phases).to include(public_phase)
+    expect(Phase.public_phases).not_to include(organization_phase)
+    expect(Phase.for_organization(organization)).to contain_exactly(organization_phase)
+  end
 end

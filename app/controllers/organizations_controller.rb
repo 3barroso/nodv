@@ -1,5 +1,5 @@
 class OrganizationsController < ApplicationController
-  allow_unauthenticated_access only: %i[ index show ]
+  allow_unauthenticated_access only: %i[ index show phases ]
   before_action :set_organization, only: %i[ show members phases resources ]
 
 
@@ -15,7 +15,7 @@ class OrganizationsController < ApplicationController
   end
 
   def show
-    @phases = @organization.phases.includes(:parent).order(:position, :name)
+    @phases = Phase.for_organization(@organization).includes(:parent).order(:position, :name)
     @resources = @organization.resources.published
       .includes(:audience_types, phases: :parent)
       .order(:name)
@@ -27,7 +27,7 @@ class OrganizationsController < ApplicationController
   end
 
   def phases
-    @phases = @organization.phases.includes(:parent).order(:position, :name)
+    @phases = Phase.for_organization(@organization).includes(:parent).order(:position, :name)
   end
 
   def resources

@@ -1,14 +1,15 @@
 class Phase < ApplicationRecord
   belongs_to :parent, class_name: "Phase", optional: true
   has_many :sub_phases, class_name: "Phase", foreign_key: "parent_id", dependent: :destroy
+  belongs_to :organization, optional: true
 
   has_many :phase_resources, dependent: :destroy
   has_many :resources, through: :phase_resources
-  has_many :org_phases, dependent: :destroy
-  has_many :organizations, through: :org_phases
 
   acts_as_list scope: :parent
 
+  scope :public_phases, -> { where(organization_id: nil) }
+  scope :for_organization, ->(organization) { where(organization_id: organization.id) }
   scope :main_phases, -> { where(parent_id: nil).order(:position) }
   scope :sub_phases, -> { where.not(parent_id: nil) }
 
