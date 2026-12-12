@@ -1,5 +1,5 @@
 <section class="w-full space-y-8">
-  <%= form_with url: phase_path(@phase), method: :get, class: "flex items-end gap-3" do %>
+  <%= form_with url: phase_detail_path(@phase, organization: @organization), method: :get, class: "flex items-end gap-3" do %>
     <div>
       <%= label_tag :resource_sort, "Resource order", class: "field-label mb-1" %>
       <%= select_tag :resource_sort, options_for_select([["Name A-Z", "name_asc"], ["Name Z-A", "name_desc"], ["Recently updated", "updated_at_desc"], ["Least recently updated", "updated_at_asc"]], @resource_sort), class: "filter-control" %>
@@ -35,7 +35,7 @@
     <% if @phase.parent.present? %>
       <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
         <span class="font-medium text-slate-900">Parent phase:</span>
-        <%= link_to @phase.parent.name, phase_path(@phase.parent), class: "ml-2 text-blue-600 hover:text-blue-700" %>
+        <%= link_to @phase.parent.name, phase_detail_path(@phase.parent, organization: @organization), class: "ml-2 text-blue-600 hover:text-blue-700" %>
         <% if @phase.parent.summary.present? %>
           <p class="mt-1 text-sm text-slate-500"><%= @phase.parent.summary %></p>
         <% end %>
@@ -79,7 +79,7 @@
           <article class="rounded-xl border border-slate-200 bg-slate-50 p-5" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub_phase.name %>">
             <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div>
-                <h3 class="text-xl font-semibold text-slate-900"><%= link_to "#{sub_phase.name}", phase_path(sub_phase),  class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h3>
+                <h3 class="text-xl font-semibold text-slate-900"><%= link_to sub_phase.name, phase_detail_path(sub_phase, organization: @organization), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h3>
                 <% if sub_phase.summary.present? %>
                   <p class="mt-2 text-sm leading-6 text-slate-600"><%= sub_phase.summary %></p>
                 <% end %>

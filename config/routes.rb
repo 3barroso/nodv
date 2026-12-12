@@ -51,6 +51,7 @@ Rails.application.routes.draw do
     post "join", on: :member, to: "user_requests#create"
     get "members", on: :member, to: "organizations#members", as: :members
     get "phases", on: :member, to: "organizations#phases", as: :phases
+    get "phases/:phase_id", on: :member, to: "phases#show", as: :phase_detail
     get "resources", on: :member, to: "organizations#resources", as: :resources
     resources :user_requests, controller: "organization_user_requests", only: [ :index, :show, :update ], shallow: true
     resources :invitations, controller: "org_invitations", only: [ :index, :create, :destroy ], shallow: true

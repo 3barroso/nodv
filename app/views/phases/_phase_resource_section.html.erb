@@ -7,9 +7,9 @@
 
       <div>
         <% if local_assigns[:nested] %>
-          <h3 class="text-xl font-semibold text-slate-900"><%= link_to phase.name, phase_path(phase), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h3>
+          <h3 class="text-xl font-semibold text-slate-900"><%= link_to phase.name, phase_detail_path(phase, organization: local_assigns[:organization]), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h3>
         <% else %>
-          <h2 class="text-2xl font-semibold text-slate-900"><%= link_to phase.name, phase_path(phase), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h2>
+          <h2 class="text-2xl font-semibold text-slate-900"><%= link_to phase.name, phase_detail_path(phase, organization: local_assigns[:organization]), class: "rounded underline decoration-transparent underline-offset-4 hover:text-blue-700 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h2>
         <% end %>
         <div class="max-w-3xl">
           <%= render "phases/phase_description", phase: phase %>
@@ -37,7 +37,7 @@
       <% end %>
 
       <% local_assigns.fetch(:sub_phases, []).each do |sub_phase| %>
-        <%= render "phases/phase_resource_section", phase: sub_phase, phase_resources: @phase_resources_by_phase_id.fetch(sub_phase.id, []), nested: true %>
+        <%= render "phases/phase_resource_section", phase: sub_phase, phase_resources: @phase_resources_by_phase_id.fetch(sub_phase.id, []), nested: true, organization: local_assigns[:organization] %>
       <% end %>
   </div>
 </section>

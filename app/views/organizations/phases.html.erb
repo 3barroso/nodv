@@ -35,7 +35,7 @@
         </button>
       </div>
       <% @phases.each do |phase| %>
-        <%= render "phases/phase_resource_section", phase: phase, phase_resources: @phase_resources_by_phase_id.fetch(phase.id, []), sub_phases: @sub_phases_by_parent_id.fetch(phase.id, []) %>
+        <%= render "phases/phase_resource_section", phase: phase, phase_resources: @phase_resources_by_phase_id.fetch(phase.id, []), sub_phases: @sub_phases_by_parent_id.fetch(phase.id, []), organization: @organization %>
       <% end %>
     <% else %>
       <p class="py-8 text-center text-sm text-slate-500">No phases match these filters.</p>

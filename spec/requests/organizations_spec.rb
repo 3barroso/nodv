@@ -50,6 +50,7 @@ RSpec.describe 'Organizations', type: :request do
         phase_list = Nokogiri::HTML(response.body).text
         expect(phase_list).to include(owned_phase.name)
         expect(phase_list).not_to include('Other Organization Phase', 'Public Phase')
+        expect(response.body).to include(phase_detail_organization_path(organization.slug, phase_id: owned_phase.id))
       end
     end
 
@@ -80,6 +81,41 @@ RSpec.describe 'Organizations', type: :request do
       expect(phase_sections.text).to include(matching_phase.name, matching_sub_phase.name, matching_resource.name)
       expect(phase_sections.text).not_to include(hidden_phase.name, hidden_resource.name, 'Other Org Phase')
       expect(phase_sections['data-controller']).to include('phase-sections', 'phase-sticky')
+    end
+  end
+
+  describe 'GET /:slug/phases/:phase_id' do
+    it 'keeps parent and sub-phase navigation within the organization' do
+      organization = create(:organization, slug: 'phase-detail-owner')
+      parent = create(:phase, name: 'Organization Parent', organization: organization)
+      child = create(:phase, name: 'Organization Child', parent: parent, organization: organization)
+      other_organization = create(:organization, slug: 'phase-detail-other')
+      other_phase = create(:phase, name: 'Other Organization Phase', organization: other_organization)
+      author = create(:user, email: 'organization-phase-detail@example.com').authors.first
+      published_resource = create(:resource, name: 'Published Organization Resource', status: :published, author: author)
+      draft_resource = create(:resource, name: 'Draft Organization Resource', author: author)
+      create(:phase_resource, phase: child, resource: published_resource)
+      create(:phase_resource, phase: child, resource: draft_resource)
+      parent_path = phase_detail_organization_path(organization.slug, phase_id: parent.id)
+      child_path = phase_detail_organization_path(organization.slug, phase_id: child.id)
+
+      get parent_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("a[href='#{child_path}']")&.text).to eq(child.name)
+      expect(Nokogiri::HTML(response.body).at_css('form')['action']).to eq(parent_path)
+
+      get child_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("a[href='#{parent_path}']")&.text).to eq(parent.name)
+      expect(response.body).to include(published_resource.name)
+      expect(response.body).not_to include(draft_resource.name)
+
+      get phase_detail_organization_path(organization.slug, phase_id: other_phase.id)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to include('could not find')
     end
   end
 

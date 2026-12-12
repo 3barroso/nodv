@@ -7,7 +7,7 @@
       <% phases = resource.phases.to_a %>
       <% phases &= local_assigns[:phase_scope].to_a if local_assigns.key?(:phase_scope) %>
       <% if phases.any? %>
-        <%= safe_join(phases.map { |phase| link_to(phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name, phase_path(phase), class: "text-blue-700 hover:text-blue-800") }, ", ") %>
+        <%= safe_join(phases.map { |phase| link_to(phase.parent ? "#{phase.parent.name} / #{phase.name}" : phase.name, phase_detail_path(phase, organization: local_assigns[:organization]), class: "text-blue-700 hover:text-blue-800") }, ", ") %>
       <% else %>
         Not assigned
       <% end %>

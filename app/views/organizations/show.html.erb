@@ -28,7 +28,7 @@
       <ul class="divide-y divide-slate-200">
         <% @phases.each do |phase| %>
           <li class="py-4">
-            <h3 class="text-lg font-semibold text-slate-900"><%= link_to phase.name, phase_path(phase), class: "hover:text-blue-600" %></h3>
+            <h3 class="text-lg font-semibold text-slate-900"><%= link_to phase.name, phase_detail_path(phase, organization: @organization), class: "hover:text-blue-600" %></h3>
             <% if phase.parent.present? %>
               <p class="mt-1 text-sm text-slate-500">Sub-phase of <%= phase.parent.name %></p>
             <% end %>
@@ -50,7 +50,7 @@
     <% if @resources.any? %>
       <ul class="divide-y divide-slate-200">
         <% @resources.each do |resource| %>
-          <%= render "resources/index_item", resource: resource, phase_scope: @phases %>
+          <%= render "resources/index_item", resource: resource, phase_scope: @phases, organization: @organization %>
         <% end %>
       </ul>
     <% else %>

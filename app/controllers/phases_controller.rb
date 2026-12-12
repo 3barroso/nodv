@@ -1,5 +1,6 @@
 class PhasesController < ApplicationController
   allow_unauthenticated_access only: %i[ index show ]
+  before_action :set_organization, only: :show, if: -> { params[:slug].present? }
 
   def index
     @phase_options = Phase.public_phases.main_phases.order(:name).map { |phase| [ phase.name, phase.id ] }
@@ -49,20 +50,28 @@ class PhasesController < ApplicationController
   end
 
   def show
-    @phase = Phase.includes(resources: :audience_types).find(params[:id])
+    phase_scope = @organization ? Phase.for_organization(@organization) : Phase.all
+    phase_id = params[:phase_id] || params[:id]
+    @phase = phase_scope.includes(resources: :audience_types).find(phase_id)
 
-    @sub_phases = @phase.sub_phases.order(:position).to_a
+    @sub_phases = phase_scope.where(parent_id: @phase.id).includes(resources: :audience_types).order(:position).to_a
     @resource_sort = %w[ name_asc name_desc updated_at_desc updated_at_asc ].include?(params[:resource_sort]) ? params[:resource_sort] : "name_asc"
     @sub_phase_resources_by_id = load_sub_phase_resources
+    phase_resources = @phase.resources.includes(:audience_types)
+    phase_resources = phase_resources.published if @organization
     if @resource_sort.start_with?("updated_at")
       direction = @resource_sort.end_with?("_asc") ? :asc : :desc
-      @phase_resources = @phase.resources.includes(:audience_types).order(updated_at: direction, id: direction)
+      @phase_resources = phase_resources.order(updated_at: direction, id: direction)
     else
-      @phase_resources = @phase.resources.includes(:audience_types).order(name: @resource_sort == "name_desc" ? :desc : :asc)
+      @phase_resources = phase_resources.order(name: @resource_sort == "name_desc" ? :desc : :asc)
     end
   end
 
   private
+
+  def set_organization
+    @organization = Organization.find_by(slug: params[:slug]) || Organization.find(params[:slug])
+  end
 
   def load_sub_phase_resources
     return {} if @sub_phases.empty?
@@ -75,9 +84,12 @@ class PhasesController < ApplicationController
       "resources.name #{direction}, resources.id ASC"
     end
 
-    PhaseResource.includes(resource: :audience_types)
+    phase_resources = PhaseResource.includes(resource: :audience_types)
       .joins(:resource)
       .where(phase_id: @sub_phases.map(&:id))
+
+    phase_resources = phase_resources.where(resources: { status: Resource.statuses[:published] }) if @organization
+    phase_resources
       .order(order)
       .group_by(&:phase_id)
       .transform_values { |phase_resources| phase_resources.map(&:resource) }

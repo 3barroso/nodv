@@ -14,7 +14,7 @@
     <% if @resources.any? %>
       <ul class="divide-y divide-slate-200">
         <% @resources.each do |resource| %>
-          <%= render "resources/index_item", resource: resource, phase_scope: @organization.phases %>
+          <%= render "resources/index_item", resource: resource, phase_scope: @organization.phases, organization: @organization %>
         <% end %>
       </ul>
     <% else %>
