@@ -57,7 +57,7 @@
       </div>
     </nav>
 
-    <% if @organization.present? %>
+    <% if @organization&.persisted? %>
       <%= render "layouts/organization_navigation", organization: @organization %>
     <% end %>
 

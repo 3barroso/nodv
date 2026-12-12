@@ -180,6 +180,7 @@ retry_request.save!
 
 puts "~~~~~~ Creating Phases and Sub-Phases ~~~~~~"
 phases = NodvSeeds.seed_phases!
+OrganizationPhaseTemplate.call(organization)
 
 # ==============================================================================
 # RESOURCES

@@ -2,8 +2,20 @@ class Admin::OrganizationsController < Admin::BaseController
   before_action :require_admin, only: [ :index, :new, :create, :destroy ]
   before_action :set_organization, except: [ :create, :new, :index ]
   before_action :ensure_org_access, only: [ :edit, :update, :preview ]
+  before_action :require_admin, only: [ :new, :create, :destroy ]  
 
   def create
+    @organization = Organization.new(org_params)
+
+    if @organization.valid?
+      Organization.transaction do
+        @organization.save!
+        OrganizationPhaseTemplate.call(@organization)
+      end
+      redirect_to organization_root_path(@organization.slug), notice: "Organization successfully created."
+    else
+      render :new, status: :unprocessable_entity
+    end
   end
 
   def destroy
