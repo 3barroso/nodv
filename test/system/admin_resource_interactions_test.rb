@@ -72,7 +72,7 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
     phase&.destroy!
   end
 
-  test "quick exit clears browser storage and leaves the page" do
+  test "quick exit clears browser storage and closes the page" do
     @page.goto(URI.join(@base_url, root_path).to_s)
     @page.evaluate("() => { localStorage.setItem('browser-test', 'keep-me'); sessionStorage.setItem('browser-test', 'keep-me'); }")
 

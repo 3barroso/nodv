@@ -3,6 +3,9 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :authors, dependent: :destroy
   has_many :user_requests, class_name: "UserRequest", foreign_key: :created_user_id, dependent: :destroy
+  has_many :sent_org_invitations, class_name: "OrgInvitation", foreign_key: :invited_by_id, dependent: :destroy
+  has_many :org_users, dependent: :destroy
+  has_many :organizations, through: :org_users
 
   normalizes :email, with: ->(e) { e.strip.downcase }
 

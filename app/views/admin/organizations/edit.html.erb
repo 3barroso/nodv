@@ -1,0 +1,68 @@
+<div class="w-full space-y-8">
+  <section class="surface-panel">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-slate-900">Edit <%= @organization.name %></h1>
+        <p class="mt-2 text-sm text-slate-600">Update the organization profile and public description.</p>
+      </div>
+      <%= link_to "View organization", organization_root_path(@organization.slug), class: "button-secondary" %>
+    </div>
+  </section>
+
+  <section class="surface-panel">
+    <%= form_with model: [ :admin, @organization ], class: "space-y-6", data: { controller: "preview", preview_url_value: preview_admin_organization_path(@organization) } do |form| %>
+      <% if @organization.errors.any? %>
+        <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <h2 class="font-semibold"><%= pluralize(@organization.errors.count, "error") %> prevented this organization from being saved:</h2>
+          <ul class="mt-2 list-disc pl-5">
+            <% @organization.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :name, class: "field-label", for: "admin_organization_name" %>
+        <%= form.text_field :name, id: "admin_organization_name", required: true, class: "field-control" %>
+      </div>
+
+      <div>
+        <%= form.label :slug, class: "field-label", for: "admin_organization_slug" %>
+        <%= form.text_field :slug, id: "admin_organization_slug", required: true, class: "field-control" %>
+        <p class="mt-1 text-sm text-slate-500">Public URL: /<%= @organization.slug %></p>
+      </div>
+
+      <div>
+        <%= form.label :summary, class: "field-label", for: "admin_organization_summary" %>
+        <%= form.text_area :summary, id: "admin_organization_summary", rows: 3, class: "field-control" %>
+      </div>
+
+      <div class="flex items-start gap-3">
+        <%= form.check_box :publicly_joinable, class: "form-checkbox mt-1" %>
+        <div>
+          <%= form.label :publicly_joinable, class: "field-label" %>
+          <p class="text-sm text-slate-500">Allow visitors to submit a request to join this organization.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" data-action="click->preview#editor" data-preview-target="editorButton" class="button-primary">Write</button>
+        <button type="button" data-action="click->preview#preview" data-preview-target="previewButton" class="button-secondary">Preview</button>
+      </div>
+
+      <div data-preview-target="editor">
+        <span id="admin_organization_description_label" class="field-label">Organization description</span>
+        <%= form.lexxy_rich_text_area :description, value: @organization.markdown_content, id: "admin_organization_description", aria: { labelledby: "admin_organization_description_label" }, data: { preview_target: "editorContent" }, rows: 22, class: "field-control" %>
+        <p class="mt-2 text-sm text-slate-500">Use the toolbar or Markdown shortcuts to format the organization description.</p>
+      </div>
+
+      <div id="preview" data-preview-target="preview" class="hidden rounded-md border border-slate-200 bg-white p-4 prose max-w-full"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <%= form.submit "Save organization", class: "button-primary" %>
+        <%= link_to "Cancel", organization_root_path(@organization.slug), class: "button-secondary" %>
+      </div>
+    <% end %>
+  </section>
+</div>

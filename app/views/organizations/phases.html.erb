@@ -1,0 +1,44 @@
+<section class="w-full space-y-10">
+  <header class="border-b border-slate-200 pb-5">
+    <h1 class="text-3xl font-bold text-slate-900">Phases</h1>
+    <p class="mt-2 text-sm text-slate-600"><%= @organization.name %></p>
+  </header>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-label="Filter phases">
+    <%= form_with url: phases_organization_path(@organization.slug), method: :get, class: "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-end" do %>
+      <div>
+        <%= label_tag :phase_id, "Phase", class: "field-label mb-1" %>
+        <%= select_tag :phase_id, options_for_select([["All phases", ""]] + @phase_options, @phase_id), class: "filter-control" %>
+      </div>
+
+      <div>
+        <%= label_tag :audience_type_id, "Audience", class: "field-label mb-1" %>
+        <%= select_tag :audience_type_id, options_for_select([["All audiences", ""]] + @audience_types.map { |audience_type| [audience_type.name, audience_type.id] }, @audience_type_id), class: "filter-control" %>
+      </div>
+
+      <div class="flex gap-2">
+        <%= submit_tag "Apply filters", class: "button-primary" %>
+        <%= link_to "Clear", phases_organization_path(@organization.slug), class: "button-secondary" %>
+      </div>
+    <% end %>
+    <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
+      <span><%= pluralize(@phases.size, "phase") %> found</span>
+      <span><%= pluralize(@resource_count, "resource") %> found</span>
+    </div>
+  </section>
+
+  <div id="phase_sections_list" class="border-t border-slate-200 pt-8" data-controller="phase-sections phase-sticky">
+    <% if @phases.any? %>
+      <div class="mb-6 flex">
+        <button type="button" data-phase-sections-target="button" data-action="click->phase-sections#toggleAll" aria-label="Collapse all" class="rounded border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+          Collapse all
+        </button>
+      </div>
+      <% @phases.each do |phase| %>
+        <%= render "phases/phase_resource_section", phase: phase, phase_resources: @phase_resources_by_phase_id.fetch(phase.id, []), sub_phases: @sub_phases_by_parent_id.fetch(phase.id, []), organization: @organization %>
+      <% end %>
+    <% else %>
+      <p class="py-8 text-center text-sm text-slate-500">No phases match these filters.</p>
+    <% end %>
+  </div>
+</section>

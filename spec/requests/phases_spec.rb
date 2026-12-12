@@ -2,6 +2,21 @@ require 'rails_helper'
 
 RSpec.describe 'Phases', type: :request do
   describe 'GET /phases' do
+    it 'lists only public phases and their public sub-phases' do
+      organization = create(:organization)
+      public_phase = create(:phase, name: 'Public Phase')
+      public_sub_phase = create(:phase, name: 'Public Sub-Phase', parent: public_phase)
+      organization_phase = create(:phase, name: 'Organization Phase', organization: organization)
+      create(:phase, name: 'Organization Sub-Phase', parent: organization_phase, organization: organization)
+
+      get phases_path
+
+      expect(response).to have_http_status(:ok)
+      phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list).to include(public_phase.name, public_sub_phase.name)
+      expect(phase_list).not_to include(organization_phase.name, 'Organization Sub-Phase')
+    end
+
     it 'lists phases by position with published resources under parents and sub-phases' do
       first_phase = create(:phase, name: 'Zulu First Phase')
       sub_phase = create(:phase, name: 'Nested Sub-Phase', parent: first_phase)
@@ -22,6 +37,7 @@ RSpec.describe 'Phases', type: :request do
 
       expect(response).to have_http_status(:ok)
       phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
+      expect(phase_list.index(first_phase.name)).to be < phase_list.index(second_phase.name)
       expect(phase_list.index(first_phase.name)).to be < phase_list.index(parent_resource.name)
       expect(phase_list.index(parent_resource.name)).to be < phase_list.index(sub_phase.name)
       expect(phase_list.index(sub_phase.name)).to be < phase_list.index(sub_resource.name)
@@ -32,6 +48,9 @@ RSpec.describe 'Phases', type: :request do
       expect(response.body).to include(resource_path(parent_resource), resource_path(sub_resource), resource_path(second_sub_resource))
 
       document = Nokogiri::HTML(response.body)
+      expect(document.at_css('#phase_sections_list')['data-controller']).to include('phase-sticky')
+      expect(document.css('[data-phase-sticky-root="true"] [data-phase-sticky-target="rootHeader"]').count).to eq(Phase.main_phases.count)
+      expect(document.css('[data-phase-sticky-subphase="true"] [data-phase-sticky-target="subphaseHeader"]').count).to eq(Phase.sub_phases.count)
       expect(document.at_css('button[aria-label="Collapse all"]')&.text).to include('Collapse all')
       expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(Phase.count)
       expect(document.at_css("h2 a[href='#{phase_path(first_phase)}']")&.text).to eq(first_phase.name)
@@ -62,7 +81,7 @@ RSpec.describe 'Phases', type: :request do
       end
       create(:resource_audience_type, resource: other_audience_resource, audience_type: other_audience)
 
-      get phases_path, params: { audience_type_id: matching_audience.id, sort: 'name_asc' }
+      get phases_path, params: { audience_type_id: matching_audience.id }
 
       expect(response).to have_http_status(:ok)
       phase_list = Nokogiri::HTML(response.body).at_css('#phase_sections_list').text
@@ -73,7 +92,7 @@ RSpec.describe 'Phases', type: :request do
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('select[name="phase_id"]')).to be_present
       expect(document.at_css('select[name="audience_type_id"]')).to be_present
-      expect(document.at_css('select[name="sort"]')).to be_present
+      expect(document.at_css('select[name="sort"]')).to be_nil
       expect(document.at_css('select[name="resource_status"]')).to be_nil
 
       get phases_path, params: { phase_id: visible_phase.id }
@@ -97,6 +116,9 @@ RSpec.describe 'Phases', type: :request do
   end
 
   it 'shows the parent phase, its sub phases, and each phase resource list' do
+    audience_type = create(:audience_type, name: 'Community members')
+    sub_resource.audience_types << audience_type
+
     get phase_path(parent_phase)
 
     expect(response).to have_http_status(:ok)
@@ -104,6 +126,7 @@ RSpec.describe 'Phases', type: :request do
     expect(response.body).to include(sub_phase.name)
     expect(response.body).to include(parent_resource.name)
     expect(response.body).to include(sub_resource.name)
+    expect(response.body).to include(audience_type.name)
     expect(response.body).to include('Resources')
   end
 end

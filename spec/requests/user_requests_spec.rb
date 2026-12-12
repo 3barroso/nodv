@@ -1,9 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe 'User requests', type: :request do
-  it 'creates a user request with the required fields' do
+  it 'creates an organization join request without creating an account' do
+    organization = create(:organization)
+
     expect do
-      post user_requests_path, params: {
+      post join_organization_path(organization.slug), params: {
         user_request: {
           email: 'applicant@example.com',
           first_name: 'Ada',
@@ -12,10 +14,11 @@ RSpec.describe 'User requests', type: :request do
           reason: 'I want to contribute resources'
         }
       }
-    end.to change(UserRequest, :count).by(1)
+    end.to change(UserRequest, :count).by(1).and change(User, :count).by(0)
 
-    expect(response).to have_http_status(:redirect)
-    follow_redirect!
-    expect(response.body).to include('Your request has been submitted')
+    request = UserRequest.last
+    expect(request.organization).to eq(organization)
+    expect(request).to be_pending
+    expect(response).to redirect_to(organization_root_path(organization.slug))
   end
 end
