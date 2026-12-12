@@ -23,11 +23,12 @@
 
   <% if local_assigns[:admin] %>
     <div class="flex shrink-0 flex-wrap gap-2">
-      <% if resource.published? || resource.manageable_by?(current_user) %>
+      <% if resource.published? || resource.manageable_by?(current_user, organization: local_assigns[:organization]) %>
         <%= link_to "View", resource_path(resource), class: "inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
       <% end %>
-      <% if resource.manageable_by?(current_user) %>
-        <%= link_to "Edit", edit_admin_resource_path(resource), class: "inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
+      <% if resource.manageable_by?(current_user, organization: local_assigns[:organization]) %>
+        <% edit_path = local_assigns[:organization] ? edit_organization_admin_resource_path(local_assigns[:organization].slug, resource) : edit_admin_resource_path(resource) %>
+        <%= link_to "Edit", edit_path, class: "inline-flex items-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700" %>
       <% end %>
     </div>
   <% end %>

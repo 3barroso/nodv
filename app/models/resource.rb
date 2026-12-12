@@ -15,9 +15,11 @@ class Resource < ApplicationRecord
 
   validate :user_must_be_approved_for_publish
 
-  def manageable_by?(user)
+  def manageable_by?(user, organization: nil)
     return false if user.nil?
-    user.admin? || author&.user_id == user.id
+
+    user.admin? || author&.user_id == user.id ||
+      (organization.present? && organization.manageable_by?(user) && organizations.exists?(organization.id))
   end
 
   def markdown_content

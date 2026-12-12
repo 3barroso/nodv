@@ -53,6 +53,7 @@ Rails.application.routes.draw do
     get "phases", on: :member, to: "organizations#phases", as: :phases
     get "phases/:phase_id", on: :member, to: "phases#show", as: :phase_detail
     get "resources", on: :member, to: "organizations#resources", as: :resources
+    resources :admin_resources, path: "admin/resources", controller: "admin/resources", only: [ :index, :new, :create, :edit, :update ]
     resources :user_requests, controller: "organization_user_requests", only: [ :index, :show, :update ], shallow: true
     resources :invitations, controller: "org_invitations", only: [ :index, :create, :destroy ], shallow: true
   end

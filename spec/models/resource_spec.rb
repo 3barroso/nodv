@@ -25,6 +25,30 @@ RSpec.describe Resource, type: :model do
     end
   end
 
+  describe '#manageable_by?' do
+    it 'allows organization admins to manage resources linked to their organization' do
+      organization = create(:organization)
+      org_admin = create(:user)
+      organization.org_users.create!(user: org_admin, admin: true)
+      owner = create(:user, email: 'resource-policy-owner@example.com')
+      resource = create(:resource, author: owner.authors.first)
+      organization.resources << resource
+
+      expect(resource.manageable_by?(org_admin, organization: organization)).to be(true)
+      expect(resource.manageable_by?(org_admin)).to be(false)
+    end
+
+    it 'allows the original author to manage their organization resource' do
+      organization = create(:organization)
+      author_user = create(:user)
+      organization.org_users.create!(user: author_user)
+      resource = create(:resource, author: author_user.authors.first)
+      organization.resources << resource
+
+      expect(resource.manageable_by?(author_user, organization: organization)).to be(true)
+    end
+  end
+
   describe '#markdown_content' do
     it 'renders the Action Text plain-text body as Markdown' do
       resource = Resource.new
