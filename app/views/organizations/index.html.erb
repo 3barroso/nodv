@@ -27,7 +27,7 @@
         <% @organizations.each do |organization| %>
           <li class="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-              <h3 class="text-lg font-semibold text-slate-900"><%= link_to organization.name, organization_root_path(organization.slug), class: "text-slate-900 hover:text-blue-600" %></h3>
+              <h3 class="text-lg font-semibold text-slate-900"><%= link_to organization.name, organization_root_path(organization.slug), class: "text-slate-900" %></h3>
               <p class="mt-1 text-sm text-slate-600"><%= organization.summary.presence || "No summary available." %></p>
             </div>
             <p class="shrink-0 text-sm text-slate-500"><%= pluralize(organization.phases.size, "phase") %> · <%= pluralize(organization.resources.published.size, "resource") %></p>

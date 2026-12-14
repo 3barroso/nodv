@@ -33,9 +33,33 @@
 }
 
 :root {
-  --navigation-purple: #d58be2;
-	--navigation-purple-hover: #b866cf;
-	--navigation-ink: #32174b;
+  --navigation-purple: #CC99FF;
+	--navigation-purple-hover: #CC66FF;
+	--navigation-ink: #000000;
+	--link-hover-color: #8b00d2;
+	--control-hover-color: #cd6aff;
+}
+
+a:hover:not(.button-primary):not(.button-secondary):not(.site-navigation a):not(.org-navigation a) {
+	color: var(--link-hover-color);
+	border-color: var(--control-hover-color);
+}
+
+a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation a):not(.org-navigation a) {
+	color: var(--link-hover-color);
+	outline: 2px solid var(--link-hover-color);
+	outline-offset: 2px;
+}
+
+.field-control:hover,
+.filter-control:hover {
+	border-color: var(--control-hover-color);
+}
+
+.field-control:focus-visible,
+.filter-control:focus-visible {
+	color: var(--link-hover-color);
+	outline-color: var(--link-hover-color);
 }
 
 .site-navigation {
@@ -116,7 +140,7 @@
 	width: 100%;
 	padding: 0.4rem 1.5rem;
 	background-color: #98e28b;
-	color: #000000;
+	color: var(--navigation-ink);
 }
 
 .support-banner p {
@@ -125,7 +149,7 @@
 }
 
 .support-banner a {
-	color: #000000;
+	color: var(--navigation-ink);
 	font-weight: 700;
 	text-decoration: underline;
 	text-underline-offset: 0.15em;
@@ -141,7 +165,7 @@
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: #000000;
+	color: var(--navigation-ink);
 	font-size: 1.5rem;
 	line-height: 1;
 }
@@ -152,7 +176,7 @@
 }
 
 .support-banner-dismiss:focus-visible {
-	outline: 2px solid #000000;
+	outline: 2px solid var(--navigation-ink);
 	outline-offset: 2px;
 }
 

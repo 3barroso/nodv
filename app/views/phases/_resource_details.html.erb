@@ -1,9 +1,9 @@
 <div>
   <div class="font-medium text-slate-900">
     <% if local_assigns[:admin] %>
-      <%= link_to resource.name, edit_admin_resource_path(resource), class: "text-slate-900 hover:text-blue-600" %>
+      <%= link_to resource.name, edit_admin_resource_path(resource), class: "text-slate-900" %>
     <% else %>
-      <%= link_to resource.name, resource_path(resource), class: "text-slate-900 hover:text-blue-600" %>
+      <%= link_to resource.name, resource_path(resource), class: "text-slate-900" %>
     <% end %>
   </div>
   <% if resource.summary.present? %>
