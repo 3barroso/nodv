@@ -8,15 +8,19 @@
 	}
 
 	.field-control {
-		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
+	}
+
+	.file-control {
+		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.filter-control {
-		@apply block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.form-checkbox {
-		@apply size-4 rounded border-slate-300 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply size-4 rounded border-slate-300 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.surface-panel {
@@ -24,11 +28,11 @@
 	}
 
 	.button-primary {
-		@apply inline-flex items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply inline-flex items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.button-secondary {
-		@apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 }
 
@@ -36,8 +40,12 @@
   --navigation-purple: #CC99FF;
 	--navigation-purple-hover: #CC66FF;
 	--navigation-ink: #000000;
-	--link-hover-color: #8b00d2;
+	--link-hover-color: #8b00d3;
 	--control-hover-color: #cd6aff;
+}
+
+:focus-visible {
+	outline-color: var(--link-hover-color);
 }
 
 a:hover:not(.button-primary):not(.button-secondary):not(.site-navigation a):not(.org-navigation a) {
@@ -54,6 +62,24 @@ a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation
 .field-control:hover,
 .filter-control:hover {
 	border-color: var(--control-hover-color);
+}
+
+.file-control::file-selector-button {
+	margin-right: 0.75rem;
+	padding: 0.4rem 0.75rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 0.375rem;
+	background-color: #ffffff;
+	color: #1e293b;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.file-control:hover::file-selector-button {
+	border-color: var(--control-hover-color);
+	background-color: #f8fafc;
 }
 
 .field-control:focus-visible,
@@ -124,12 +150,12 @@ a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation
 
 
 .site-navigation a:focus-visible {
-	outline: 2px solid var(--navigation-ink);
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 
 .org-navigation a:focus-visible {
-	outline: 2px solid var(--navigation-ink);
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 
@@ -176,7 +202,7 @@ a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation
 }
 
 .support-banner-dismiss:focus-visible {
-	outline: 2px solid var(--navigation-ink);
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 
@@ -209,7 +235,7 @@ a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation
 	transform: translateY(-2px);
 	background: #d92e4d;
 	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
-	outline: 2px solid #ffffff;
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 

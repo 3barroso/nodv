@@ -43,7 +43,7 @@
     <% end %>
 
     <div class="rounded-lg bg-white px-3 py-2 text-sm text-slate-600">
-      <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= @phase.name %> section" class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+      <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= @phase.name %> section" class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2">
         <span aria-hidden="true" data-phase-disclosure-target="icon" class="size-2 rotate-180 border-b-2 border-r-2 border-current transition-transform"></span>
       </button>
       <span><%= @phase_resources.count %> resources</span>
@@ -79,7 +79,7 @@
           <article class="rounded-xl border border-slate-200 bg-slate-50 p-5" data-controller="phase-disclosure" data-phase-disclosure-name-value="Resources for <%= sub_phase.name %>">
             <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div>
-                <h3 class="text-xl font-semibold text-slate-900"><%= link_to sub_phase.name, phase_detail_path(sub_phase, organization: @organization), class: "rounded underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" %></h3>
+                <h3 class="text-xl font-semibold text-slate-900"><%= link_to sub_phase.name, phase_detail_path(sub_phase, organization: @organization), class: "rounded underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2" %></h3>
                 <% if sub_phase.summary.present? %>
                   <p class="mt-2 text-sm leading-6 text-slate-600"><%= sub_phase.summary %></p>
                 <% end %>
@@ -89,7 +89,7 @@
               </div>
 
               <div class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-                <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= sub_phase.name %> section" class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                <button type="button" data-action="click->phase-disclosure#toggle" data-phase-disclosure-target="button" aria-expanded="true" aria-label="Collapse Resources for <%= sub_phase.name %> section" class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2">
                   <span aria-hidden="true" data-phase-disclosure-target="icon" class="size-2 rotate-180 border-b-2 border-r-2 border-current transition-transform"></span>
                 </button>
                 <span class="font-semibold text-slate-900"><%= sub_phase_resources.size %></span> resource<%= 's' if sub_phase_resources.size != 1 %>

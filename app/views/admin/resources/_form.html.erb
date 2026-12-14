@@ -30,7 +30,7 @@
     <% if resource.pdf.attached? %>
       <p class="mb-2 text-sm text-gray-600">Current file: <%= resource.pdf.filename %></p>
     <% end %>
-    <%= form.file_field :pdf, id: "admin_resource_pdf", accept: "application/pdf", class: "field-control" %>
+    <%= form.file_field :pdf, id: "admin_resource_pdf", accept: "application/pdf", class: "file-control" %>
     <p class="mt-2 text-sm text-gray-500">Upload a PDF to display the complete document on the resource page.</p>
   </div>
 
@@ -56,7 +56,7 @@
           </select>
         </div>
       </div>
-      <button type="button" data-action="click->resource-phases#addPhase" data-resource-phases-target="addButton" disabled class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+      <button type="button" data-action="click->resource-phases#addPhase" data-resource-phases-target="addButton" disabled class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
         Add phase
       </button>
 
@@ -68,7 +68,7 @@
             <li data-phase-id="<%= phase.id %>" class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
               <%= hidden_field_tag "resource[phase_ids][]", phase.id %>
               <span class="text-sm text-slate-700"><%= link_to phase_name, phase_detail_path(phase, organization: organization) %></span>
-              <button type="button" data-action="click->resource-phases#removePhase" aria-label="Remove <%= phase_name %>" class="shrink-0 text-sm font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Remove</button>
+              <button type="button" data-action="click->resource-phases#removePhase" aria-label="Remove <%= phase_name %>" class="shrink-0 text-sm font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">Remove</button>
             </li>
           <% end %>
         </ul>
