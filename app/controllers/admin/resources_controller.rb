@@ -36,7 +36,7 @@ class Admin::ResourcesController < Admin::BaseController
     @resource_form_url = resource_form_url(@resource)
     @resource_cancel_path = resources_index_path
     if @resource.update(resource_params)
-      redirect_to resources_index_path, notice: "Resource updated."
+      redirect_to resource_path(@resource), notice: "Resource updated."
     else
       flash.now[:alert] = @resource.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_entity

@@ -15,12 +15,14 @@ RSpec.describe 'Resources', type: :request do
       other_audience_resource = create(:resource, name: 'Other audience resource', status: :published, author: author)
       other_phase_resource = create(:resource, name: 'Other phase resource', status: :published, author: author)
       draft_resource = create(:resource, name: 'Draft resource', status: :draft, author: author)
+      archived_resource = create(:resource, name: 'Archived resource', status: :archived, author: author)
 
       create(:phase_resource, phase: parent_phase, resource: parent_resource)
       create(:phase_resource, phase: sub_phase, resource: child_resource)
       create(:phase_resource, phase: sub_phase, resource: other_audience_resource)
       create(:phase_resource, phase: other_phase, resource: other_phase_resource)
       create(:phase_resource, phase: parent_phase, resource: draft_resource)
+      create(:phase_resource, phase: parent_phase, resource: archived_resource)
       [ parent_resource, child_resource ].each do |resource|
         create(:resource_audience_type, resource: resource, audience_type: matching_audience)
       end
@@ -40,7 +42,7 @@ RSpec.describe 'Resources', type: :request do
       expect(response.body.index(parent_resource.name)).to be < response.body.index(child_resource.name)
       expect(response.body).to include("#{parent_phase.name} / #{sub_phase.name}")
       expect(response.body).to include(resource_path(parent_resource), resource_path(child_resource))
-      expect(response.body).not_to include(other_audience_resource.name, other_phase_resource.name, draft_resource.name)
+      expect(response.body).not_to include(other_audience_resource.name, other_phase_resource.name, draft_resource.name, archived_resource.name)
     end
 
     it 'defaults to newest first and offers top-level phases in the filter' do

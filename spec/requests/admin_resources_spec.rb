@@ -121,15 +121,10 @@ RSpec.describe 'Admin::Resources', type: :request do
       expect(Nokogiri::HTML(response.body).at_css('#organization_id option[selected]')['value']).to eq(organization.id.to_s)
     end
 
-    it 'limits an unauthenticated index to published resources' do
-      owner = create(:user, email: 'anonymous-resource-index-owner@example.com')
-      published_resource = create(:resource, name: 'Public resource', author: owner.authors.first, status: :published)
-      private_resource = create(:resource, name: 'Private resource', author: owner.authors.first, status: :draft)
-
+    it 'redirects unauthenticated visitors to sign in before showing the index' do
       get admin_resources_path
 
       expect(response).to redirect_to(new_session_path)
-      expect(response.body).not_to include(published_resource.name, private_resource.name)
     end
 
     it 'requires admin access to create a resource' do
@@ -188,7 +183,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         resource: { name: 'Updated by organization admin' }
       }
 
-      expect(response).to redirect_to(organization_admin_resources_path(organization.slug))
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.name).to eq('Updated by organization admin')
     end
 
@@ -271,7 +266,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         patch admin_resource_path(resource), params: { resource: { pdf: upload } }
       end
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.pdf).to be_attached
       expect(resource.pdf.filename.to_s).to eq('resource.pdf')
     end
@@ -288,7 +283,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         resource: { phase_ids: [ new_phase.id ] }
       }
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.phases).to contain_exactly(new_phase)
     end
 
@@ -305,7 +300,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         resource: { audience_type_ids: audience_types.map(&:id) }
       }
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.audience_types).to match_array(audience_types)
     end
   end
