@@ -16,4 +16,5 @@ export default class extends Controller {
     this.contentTarget.hidden = !nextExpanded;
     this.iconTarget.classList.toggle("rotate-180", nextExpanded);
   }
+
 }

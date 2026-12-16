@@ -34,6 +34,27 @@
 	.button-secondary {
 		@apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
+
+	.phase-title {
+		color: var(--phase-heading-color);
+	}
+
+	.phase-disclosure-button {
+		border-color: var(--phase-resource-border-color);
+		color: var(--phase-heading-color);
+	}
+
+	.phase-disclosure-button:hover {
+		border-color: var(--phase-resource-border-hover-color);
+	}
+
+	.phase-resource-card {
+		border: 1px solid var(--phase-resource-border-color);
+	}
+
+	.phase-resource-card:hover {
+		border-color: var(--phase-resource-border-hover-color);
+	}
 }
 
 :root {
@@ -42,13 +63,16 @@
 	--navigation-ink: #000000;
 	--link-hover-color: #8b00d3;
 	--control-hover-color: #cd6aff;
+	--phase-heading-color: #8b00d1;
+	--phase-resource-border-color: #e9d5ff;
+	--phase-resource-border-hover-color: #8b00d3;
 }
 
 :focus-visible {
 	outline-color: var(--link-hover-color);
 }
 
-a:hover:not(.button-primary):not(.button-secondary):not(.site-navigation a):not(.org-navigation a) {
+a:hover:not(.button-primary):not(.button-secondary):not(.phase-resource-card):not(.site-navigation a):not(.org-navigation a) {
 	color: var(--link-hover-color);
 	border-color: var(--control-hover-color);
 }

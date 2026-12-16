@@ -51,8 +51,13 @@ RSpec.describe 'Phases', type: :request do
       expect(document.at_css('#phase_sections_list')['data-controller']).to include('phase-sticky')
       expect(document.css('[data-phase-sticky-root="true"] [data-phase-sticky-target="rootHeader"]').count).to eq(Phase.main_phases.count)
       expect(document.css('[data-phase-sticky-subphase="true"] [data-phase-sticky-target="subphaseHeader"]').count).to eq(Phase.sub_phases.count)
-      expect(document.at_css('button[aria-label="Collapse all"]')&.text).to include('Collapse all')
-      expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(Phase.count)
+      expect(document.at_css('[aria-label="Filter phases"] button[aria-label="Expand all"]')).to be_nil
+      expect(document.css("button[data-phase-disclosure-target='button'][aria-expanded='true']").count).to eq(0)
+      expect(document.css("[data-phase-disclosure-target='content'][hidden]").count).to eq(Phase.main_phases.count)
+      expect(document.css("button[data-phase-disclosure-target='resourceButton']")).to be_empty
+      expect(document.at_css("ul#phase-resources-#{sub_phase.id}:not([hidden]) li a")&.text).to include(sub_resource.name)
+      expect(document.css("[data-phase-sticky-subphase='true'] button[data-phase-disclosure-target='button']")).to be_empty
+      expect(document.at_css("[data-phase-disclosure-name-value='#{sub_phase.name}'] h3")&.text).to eq(sub_phase.name)
       expect(document.at_css("h2 a[href='#{phase_path(first_phase)}']")&.text).to eq(first_phase.name)
     end
 

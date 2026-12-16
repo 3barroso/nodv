@@ -80,7 +80,7 @@ RSpec.describe 'Organizations', type: :request do
       phase_sections = Nokogiri::HTML(response.body).at_css('#phase_sections_list')
       expect(phase_sections.text).to include(matching_phase.name, matching_sub_phase.name, matching_resource.name)
       expect(phase_sections.text).not_to include(hidden_phase.name, hidden_resource.name, 'Other Org Phase')
-      expect(phase_sections['data-controller']).to include('phase-sections', 'phase-sticky')
+      expect(phase_sections['data-controller']).to include('phase-sticky')
     end
   end
 

@@ -56,20 +56,45 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
     resource&.destroy!
   end
 
-  test "phase disclosure and global collapse controls update the page" do
+  test "phase expansion shows root and subphase resources" do
     phase = Phase.create!(name: "Browser disclosure phase", summary: "Browser summary")
+    sub_phase = Phase.create!(name: "Browser disclosure subphase", parent: phase)
+    organization = Organization.create!(name: "Browser resource organization", slug: "browser-resource-organization")
+    approved_request = UserRequest.create!(
+      organization: organization,
+      created_user: @admin,
+      email: @admin.email,
+      first_name: "Resource",
+      last_name: "Admin",
+      purpose: "Create browser test resources",
+      reason: "Approved test account",
+      submitted: true,
+      reviewed: true,
+      approved: true
+    )
+    root_resource = Resource.create!(name: "Browser root resource", author: @admin.authors.first, status: :published)
+    subphase_resource = Resource.create!(name: "Browser subphase resource", author: @admin.authors.first, status: :published)
+    PhaseResource.create!(phase: phase, resource: root_resource)
+    PhaseResource.create!(phase: sub_phase, resource: subphase_resource)
 
     visit phases_path
     @page.get_by_role("heading", name: "Phases").wait_for(state: "visible")
 
-    collapse_all = @page.locator('button[data-phase-sections-target="button"]')
     phase_button = @page.locator('button[data-phase-disclosure-target="button"]').first
-
-    collapse_all.click
-    assert_equal "false", phase_button.get_attribute("aria-expanded")
-    assert_equal "Expand all", collapse_all.inner_text
+    assert_equal "rgb(233, 213, 255)", phase_button.evaluate("element => getComputedStyle(element).borderColor")
+    phase_button.hover
+    assert_equal "rgb(139, 0, 211)", phase_button.evaluate("element => getComputedStyle(element).borderColor")
+    phase_button.click
+    assert @page.get_by_role("link", name: /Browser root resource/).visible?
+    assert @page.get_by_role("link", name: /Browser subphase resource/).visible?
+    assert_equal 0, @page.locator('button[data-phase-disclosure-target="resourceButton"]').count
   ensure
+    root_resource&.destroy!
+    subphase_resource&.destroy!
+    sub_phase&.destroy!
     phase&.destroy!
+    approved_request&.destroy!
+    organization&.destroy!
   end
 
   test "quick exit clears browser storage and closes the page" do
