@@ -4,8 +4,7 @@ class Organization < ApplicationRecord
   has_many :org_users, dependent: :destroy
   has_many :users, through: :org_users
   has_many :phases, dependent: :destroy
-  has_many :org_resources, dependent: :destroy
-  has_many :resources, through: :org_resources
+  has_many :resources, dependent: :restrict_with_error
   has_many :user_requests, dependent: :destroy
   has_many :org_invitations, dependent: :destroy
 

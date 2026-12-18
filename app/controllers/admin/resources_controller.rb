@@ -12,10 +12,11 @@ class Admin::ResourcesController < Admin::BaseController
     @resource_form_url = resource_form_url
     @resource_cancel_path = resources_index_path
     @resource = Resource.new(resource_params)
+    @resource.organization = @organization
     @resource.author = current_user.authors.find_by(primary: true) || current_user.authors.first if @organization && !current_user.admin?
+    @resource.publisher = current_user if @resource.published?
 
     if @resource.save
-      @organization.org_resources.create!(resource: @resource) if @organization
       redirect_to resources_index_path, notice: "Resource created."
     else
       @associated_phases = @resource.phases.includes(:parent).order(:position, :name)
@@ -35,7 +36,12 @@ class Admin::ResourcesController < Admin::BaseController
   def update
     @resource_form_url = resource_form_url(@resource)
     @resource_cancel_path = resources_index_path
-    if @resource.update(resource_params)
+    was_published = @resource.published?
+    attributes = resource_params
+    @resource.assign_attributes(attributes)
+    @resource.publisher = current_user if @resource.published? && !was_published
+
+    if @resource.save
       redirect_to resource_path(@resource), notice: "Resource updated."
     else
       flash.now[:alert] = @resource.errors.full_messages.to_sentence
@@ -54,8 +60,8 @@ class Admin::ResourcesController < Admin::BaseController
     @audience_type_id = AudienceType.where(id: params[:audience_type_id]).pick(:id)&.to_s
     @status = Resource.statuses.key?(params[:status]) ? params[:status] : nil
 
-    @resources = visible_resources.includes({ phases: :parent }, :audience_types, :author)
-    @resources = @resources.joins(:organizations).where(organizations: { id: @organization_id }) if @organization_id.present?
+    @resources = visible_resources.includes({ phases: :parent }, :audience_types, :author, :organization, :publisher)
+    @resources = @resources.where(organization_id: @organization_id) if @organization_id.present?
     @resources = @resources.where(status: Resource.statuses[@status]) if @status.present?
     if @phase_id.present?
       phase = Phase.includes(:sub_phases).find(@phase_id)
@@ -98,6 +104,7 @@ class Admin::ResourcesController < Admin::BaseController
 
     def set_resource
       @resource = @organization ? @organization.resources.find(params[:id]) : Resource.find(params[:id])
+      @organization ||= @resource.organization
     end
 
     def set_audience_types
@@ -105,7 +112,7 @@ class Admin::ResourcesController < Admin::BaseController
     end
 
     def set_phases
-      phase_scope = @organization ? @organization.phases : Phase.all
+      phase_scope = @organization ? @organization.phases : Phase.public_phases
       @phases = phase_scope.main_phases.includes(:sub_phases)
       @associated_phases = if @resource&.persisted?
         @resource.phases.includes(:parent).order(:position, :name)
@@ -120,7 +127,7 @@ class Admin::ResourcesController < Admin::BaseController
     end
 
     def ensure_resource_access
-      unless @resource.manageable_by?(current_user, organization: @organization)
+      unless @resource.manageable_by?(current_user)
         redirect_to root_path, alert: "Access Denied."
       end
     end
@@ -155,17 +162,13 @@ class Admin::ResourcesController < Admin::BaseController
 
     def resource_params
       attributes = params.require(:resource).permit(:name, :summary, :description, :pdf, :status, :author_id, audience_type_ids: [], phase_ids: [])
+      if params.dig(:resource)&.key?(:phase_ids)
+        selected_phase_ids = Array(attributes[:phase_ids]).reject(&:blank?)
+        phase_scope = @organization ? @organization.phases : Phase.public_phases
+        attributes[:phase_ids] = phase_scope.where(id: selected_phase_ids).ids.map(&:to_s)
+      end
+
       if @organization
-        if params.dig(:resource)&.key?(:phase_ids)
-          selected_phase_ids = Array(attributes[:phase_ids]).reject(&:blank?)
-          organization_phase_ids = @organization.phases.where(id: selected_phase_ids).ids.map(&:to_s)
-          phases_from_other_organizations = if @resource
-            @resource.phases.where.not(organization_id: @organization.id).ids.map(&:to_s)
-          else
-            []
-          end
-          attributes[:phase_ids] = (organization_phase_ids + phases_from_other_organizations).uniq
-        end
         attributes.delete(:author_id) unless current_user.admin?
       end
       attributes

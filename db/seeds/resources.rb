@@ -172,12 +172,28 @@ module NodvSeeds
     This is sample content for development and should be reviewed and tailored before operational use.
   MARKDOWN
 
-  def self.seed_resources!(phases:, authors:, audience_types:)
+  ORGANIZATION_RESOURCE_DATA = [
+    {
+      name: "Safe House Center Service Access Guide",
+      summary: "Organization-specific steps for contacting services, confirming eligibility, and preparing for an initial visit.",
+      phase_name: "What to Expect When You Reach Out",
+      audience_names: [ "Survivor", "Friend", "Family" ]
+    },
+    {
+      name: "Safe House Center Local Court Directory",
+      summary: "A sample local directory for courthouse locations, filing support, and jurisdiction-specific contacts.",
+      phase_name: "Local Court Directory & Jurisdiction",
+      audience_names: [ "Survivor", "Expert" ]
+    }
+  ].freeze
+
+  def self.seed_resources!(phases:, authors:, audience_types:, publisher:)
     raise ArgumentError, "At least one author is required to seed resources" if authors.empty?
+    raise ArgumentError, "A publisher is required to seed published resources" unless publisher
 
     RESOURCE_DATA.each_with_index do |resource_data, index|
       resource = Resource.find_or_initialize_by(name: resource_data[:name], author: authors[index % authors.length])
-      resource.assign_attributes(summary: resource_data[:summary], status: :published)
+      resource.assign_attributes(summary: resource_data[:summary], status: :published, publisher: publisher, organization: nil)
       resource.build_rich_text_description unless resource.rich_text_description
       resource.rich_text_description.body = format(
         RESOURCE_DESCRIPTION_TEMPLATE,
@@ -193,6 +209,23 @@ module NodvSeeds
         phase.phase_resources.find_or_create_by!(resource: resource)
       end
 
+      resource.audience_types = resource_data[:audience_names].map { |name| audience_types.fetch(name) }
+    end
+  end
+
+  def self.seed_organization_resources!(organization:, author:, publisher:, audience_types:)
+    ORGANIZATION_RESOURCE_DATA.each do |resource_data|
+      resource = Resource.find_or_initialize_by(name: resource_data[:name], organization: organization)
+      resource.assign_attributes(
+        author: author,
+        publisher: publisher,
+        summary: resource_data[:summary],
+        status: :published
+      )
+      resource.save!
+
+      phase = organization.phases.find_by!(name: resource_data[:phase_name])
+      resource.phases = [ phase ]
       resource.audience_types = resource_data[:audience_names].map { |name| audience_types.fetch(name) }
     end
   end

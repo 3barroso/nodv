@@ -86,16 +86,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
     t.index ["user_request_id"], name: "index_org_invitations_on_user_request_id"
   end
 
-  create_table "org_resources", force: :cascade do |t|
-    t.bigint "organization_id", null: false
-    t.bigint "resource_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["organization_id", "resource_id"], name: "index_org_resources_on_organization_id_and_resource_id", unique: true
-    t.index ["organization_id"], name: "index_org_resources_on_organization_id"
-    t.index ["resource_id"], name: "index_org_resources_on_resource_id"
-  end
-
   create_table "org_users", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.bigint "user_id", null: false
@@ -159,7 +149,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
     t.integer "status", default: 0, null: false
     t.text "summary"
     t.datetime "updated_at", null: false
+    t.bigint "organization_id"
+    t.bigint "published_by_id"
     t.index ["author_id"], name: "index_resources_on_author_id"
+    t.index ["organization_id"], name: "index_resources_on_organization_id"
+    t.index ["published_by_id"], name: "index_resources_on_published_by_id"
     t.index ["status"], name: "index_resources_on_status"
   end
 
@@ -211,8 +205,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
   add_foreign_key "org_invitations", "organizations"
   add_foreign_key "org_invitations", "user_requests"
   add_foreign_key "org_invitations", "users", column: "invited_by_id"
-  add_foreign_key "org_resources", "organizations"
-  add_foreign_key "org_resources", "resources"
   add_foreign_key "org_users", "organizations"
   add_foreign_key "org_users", "users"
   add_foreign_key "phase_resources", "phases"
@@ -222,6 +214,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200125) do
   add_foreign_key "resource_audience_types", "audience_types"
   add_foreign_key "resource_audience_types", "resources"
   add_foreign_key "resources", "authors"
+  add_foreign_key "resources", "organizations"
+  add_foreign_key "resources", "users", column: "published_by_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "user_requests", "organizations"
   add_foreign_key "user_requests", "users", column: "created_user_id"

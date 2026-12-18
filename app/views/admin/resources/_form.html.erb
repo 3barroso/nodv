@@ -10,6 +10,10 @@
     </div>
   <% end %>
 
+  <% if organization %>
+    <p class="text-sm text-slate-600"><span class="font-medium text-slate-700">Organization:</span> <%= organization.name %></p>
+  <% end %>
+
   <div>
     <%= form.label :name, class: "field-label", for: "admin_resource_name" %>
     <%= form.text_field :name, id: "admin_resource_name", class: "field-control" %>

@@ -43,14 +43,15 @@ end
 organization = Organization.find_or_initialize_by(slug: "safehouse")
 organization.assign_attributes(
   name: "Safe House Center",
-  summary: "Support and resources for people affected by domestic violence and sexual assault.",
-  description: <<~MARKDOWN
+  summary: "Support and resources for people affected by domestic violence and sexual assault."
+)
+organization.save!
+organization.description = <<~MARKDOWN
     Safe House Center supports people affected by domestic violence and sexual assault.
 
     Services may include safety planning, advocacy, emergency shelter, counseling, and
     connections to community resources.
-  MARKDOWN
-)
+MARKDOWN
 organization.save!
 
 [
@@ -191,7 +192,14 @@ authors = users_data.flat_map do |user_data|
   users.fetch(user_data[:email]).authors.order(:id).to_a
 end
 audience_types_by_name = AudienceType.all.index_by(&:name)
-NodvSeeds.seed_resources!(phases: phases, authors: authors, audience_types: audience_types_by_name)
+publisher = users.fetch("admin@nodv.org")
+NodvSeeds.seed_resources!(phases: phases, authors: authors, audience_types: audience_types_by_name, publisher: publisher)
+NodvSeeds.seed_organization_resources!(
+  organization: organization,
+  author: authors.first,
+  publisher: publisher,
+  audience_types: audience_types_by_name
+)
 
 # ==============================================================================
 # SUMMARY

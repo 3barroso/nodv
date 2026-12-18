@@ -12,6 +12,8 @@ class CreateOrganizations < ActiveRecord::Migration[8.1]
     add_index :organizations, :slug, unique: true
 
     add_reference :phases, :organization, foreign_key: true, index: true
+    add_reference :resources, :organization, foreign_key: true, index: true
+    add_reference :resources, :published_by, foreign_key: { to_table: :users }, index: true
 
     create_table :org_users do |t|
       t.references :organization, null: false, foreign_key: true
@@ -21,13 +23,5 @@ class CreateOrganizations < ActiveRecord::Migration[8.1]
       t.timestamps
     end
     add_index :org_users, [ :organization_id, :user_id ], unique: true
-
-    create_table :org_resources do |t|
-      t.references :organization, null: false, foreign_key: true
-      t.references :resource, null: false, foreign_key: true
-
-      t.timestamps
-    end
-    add_index :org_resources, [ :organization_id, :resource_id ], unique: true
   end
 end

@@ -2,26 +2,64 @@ require 'rails_helper'
 
 RSpec.describe Resource, type: :model do
   describe 'publishing validation' do
-    it 'is invalid to publish when the author\'s user is not approved' do
-      user = create(:user)
-      author = user.authors.first
+    let(:user) { create(:user) }
+    let(:author) { user.authors.first }
 
-      resource = build(:resource, author: author, status: :draft)
+    context 'when the resource is a draft' do
+      it 'can save the resource without a name' do
+        resource = build(:resource, author: author, status: :draft, name: "")
+        expect(resource.name).to be_empty
+        expect(resource).to be_valid
+      end
+    end
+
+    context 'when publishing the resource' do
+      it 'requires a name' do
+        resource = build(:resource, author: author, status: :draft, name: "")
+        resource.status = :published
+
+        expect(resource).not_to be_valid
+        expect(resource.errors[:name]).to include("Resources require a name")
+      end
+
+      it 'requires a user with managing permissions' do
+        resource = build(:resource, author: author, status: :draft)
+        resource.status = :published
+
+        expect(resource).not_to be_valid
+      end
+    end
+
+    it 'requires an admin publisher when publishing a global resource' do
+      user = create(:user)
+      resource = build(:resource, author: user.authors.first, status: :draft, publisher: user)
       resource.status = :published
 
       expect(resource).not_to be_valid
-      expect(resource.errors[:status]).to include("cannot be set to published: owning user has not been approved")
+      expect(resource.errors[:published_by_id]).to include("must be an admin or an administrator of the owning organization")
     end
 
-    it 'is valid to publish when the author\'s user has an approved request' do
-      user = create(:user)
-      create(:user_request, created_user: user, submitted: true, approved: true)
-      author = create(:author, user: user)
+    it 'allows an organization admin to publish an organization resource' do
+      organization = create(:organization)
+      publisher = create(:user, email: 'organization-publisher@example.com')
+      organization.org_users.create!(user: publisher, admin: true)
+      author = create(:user, email: 'organization-resource-author@example.com').authors.first
 
-      resource = build(:resource, author: author, status: :draft)
+      resource = build(:resource, author: author, organization: organization, publisher: publisher, status: :draft)
       resource.status = :published
 
       expect(resource).to be_valid
+    end
+
+    it 'rejects phases owned by a different organization' do
+      organization = create(:organization)
+      other_organization = create(:organization)
+      author = create(:user, email: 'phase-owner-resource-author@example.com').authors.first
+      resource = create(:resource, organization: organization, author: author)
+      resource.phases << create(:phase, organization: other_organization)
+
+      expect(resource).not_to be_valid
+      expect(resource.errors[:phases]).to include("must belong to the resource's organization")
     end
   end
 
@@ -31,21 +69,20 @@ RSpec.describe Resource, type: :model do
       org_admin = create(:user)
       organization.org_users.create!(user: org_admin, admin: true)
       owner = create(:user, email: 'resource-policy-owner@example.com')
-      resource = create(:resource, author: owner.authors.first)
-      organization.resources << resource
+      resource = create(:resource, author: owner.authors.first, organization: organization)
+      outsider = create(:user, email: 'resource-policy-outsider@example.com')
 
-      expect(resource.manageable_by?(org_admin, organization: organization)).to be(true)
-      expect(resource.manageable_by?(org_admin)).to be(false)
+      expect(resource.manageable_by?(org_admin)).to be(true)
+      expect(resource.manageable_by?(outsider)).to be(false)
     end
 
     it 'allows the original author to manage their organization resource' do
       organization = create(:organization)
       author_user = create(:user)
       organization.org_users.create!(user: author_user)
-      resource = create(:resource, author: author_user.authors.first)
-      organization.resources << resource
+      resource = create(:resource, author: author_user.authors.first, organization: organization)
 
-      expect(resource.manageable_by?(author_user, organization: organization)).to be(true)
+      expect(resource.manageable_by?(author_user)).to be(true)
     end
   end
 

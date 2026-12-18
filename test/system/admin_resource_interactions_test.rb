@@ -72,8 +72,8 @@ class AdminResourceInteractionsTest < ApplicationSystemTestCase
       reviewed: true,
       approved: true
     )
-    root_resource = Resource.create!(name: "Browser root resource", author: @admin.authors.first, status: :published)
-    subphase_resource = Resource.create!(name: "Browser subphase resource", author: @admin.authors.first, status: :published)
+    root_resource = Resource.create!(name: "Browser root resource", author: @admin.authors.first, publisher: @admin, status: :published)
+    subphase_resource = Resource.create!(name: "Browser subphase resource", author: @admin.authors.first, publisher: @admin, status: :published)
     PhaseResource.create!(phase: phase, resource: root_resource)
     PhaseResource.create!(phase: sub_phase, resource: subphase_resource)
 

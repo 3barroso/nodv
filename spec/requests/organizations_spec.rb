@@ -20,12 +20,9 @@ RSpec.describe 'Organizations', type: :request do
       tagged_phase = create(:phase, name: 'Safety Planning', summary: 'Plan for immediate and ongoing safety.', organization: organization)
       untagged_phase = create(:phase, name: 'Unrelated Phase')
       owner = create(:user, email: 'organization-resources@example.com')
-      tagged_resource = create(:resource, name: 'Safety Guide', status: :published, author: owner.authors.first)
+      tagged_resource = create(:resource, name: 'Safety Guide', status: :published, author: owner.authors.first, organization: organization)
       untagged_resource = create(:resource, name: 'General Guide', status: :published, author: owner.authors.first)
-      draft_resource = create(:resource, name: 'Internal Draft', status: :draft, author: owner.authors.first)
-
-      organization.org_resources.create!(resource: tagged_resource)
-      organization.org_resources.create!(resource: draft_resource)
+      draft_resource = create(:resource, name: 'Internal Draft', status: :draft, author: owner.authors.first, organization: organization)
 
       get organization_root_path(organization.slug)
 
@@ -64,8 +61,8 @@ RSpec.describe 'Organizations', type: :request do
       audience = create(:audience_type, name: 'Organization Audience')
       other_audience = create(:audience_type, name: 'Different Audience')
       owner = create(:user, email: 'organization-phase-index@example.com')
-      matching_resource = create(:resource, name: 'Matching Org Resource', status: :published, author: owner.authors.first)
-      hidden_resource = create(:resource, name: 'Hidden Org Resource', status: :published, author: owner.authors.first)
+      matching_resource = create(:resource, name: 'Matching Org Resource', status: :published, author: owner.authors.first, organization: organization)
+      hidden_resource = create(:resource, name: 'Hidden Org Resource', status: :published, author: owner.authors.first, organization: organization)
       create(:phase_resource, phase: matching_sub_phase, resource: matching_resource)
       create(:phase_resource, phase: hidden_phase, resource: hidden_resource)
       create(:resource_audience_type, resource: matching_resource, audience_type: audience)
@@ -92,8 +89,8 @@ RSpec.describe 'Organizations', type: :request do
       other_organization = create(:organization, slug: 'phase-detail-other')
       other_phase = create(:phase, name: 'Other Organization Phase', organization: other_organization)
       author = create(:user, email: 'organization-phase-detail@example.com').authors.first
-      published_resource = create(:resource, name: 'Published Organization Resource', status: :published, author: author)
-      draft_resource = create(:resource, name: 'Draft Organization Resource', author: author)
+      published_resource = create(:resource, name: 'Published Organization Resource', status: :published, author: author, organization: organization)
+      draft_resource = create(:resource, name: 'Draft Organization Resource', author: author, organization: organization)
       create(:phase_resource, phase: child, resource: published_resource)
       create(:phase_resource, phase: child, resource: draft_resource)
       parent_path = phase_detail_organization_path(organization.slug, phase_id: parent.id)
@@ -128,11 +125,10 @@ RSpec.describe 'Organizations', type: :request do
       other_phase = create(:phase, name: 'Other Organization Phase', organization: other_organization)
       audience = create(:audience_type, name: 'Resource Audience')
       owner = create(:user, email: 'organization-resource-index@example.com')
-      matching_resource = create(:resource, name: 'Organization Match', status: :published, author: owner.authors.first)
-      other_phase_resource = create(:resource, name: 'Other Phase Resource', status: :published, author: owner.authors.first)
-      unassociated_resource = create(:resource, name: 'Unassociated Resource', status: :published, author: owner.authors.first)
+      matching_resource = create(:resource, name: 'Organization Match', status: :published, author: owner.authors.first, organization: organization)
+      other_phase_resource = create(:resource, name: 'Other Phase Resource', status: :published, author: owner.authors.first, organization: other_organization)
+      unassociated_resource = create(:resource, name: 'Unassociated Resource', status: :published, author: owner.authors.first, organization: organization)
       [ matching_resource, other_phase_resource, unassociated_resource ].each do |resource|
-        organization.org_resources.create!(resource: resource)
         create(:resource_audience_type, resource: resource, audience_type: audience)
       end
       create(:phase_resource, phase: sub_phase, resource: matching_resource)

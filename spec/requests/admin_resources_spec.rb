@@ -102,10 +102,8 @@ RSpec.describe 'Admin::Resources', type: :request do
       organization = create(:organization)
       other_organization = create(:organization)
       author = create(:user, email: 'resource-org-filter-author@example.com').authors.first
-      scoped_resource = create(:resource, name: 'Scoped organization resource', author: author)
-      other_resource = create(:resource, name: 'Other organization resource', author: author)
-      organization.resources << scoped_resource
-      other_organization.resources << other_resource
+      scoped_resource = create(:resource, name: 'Scoped organization resource', author: author, organization: organization)
+      other_resource = create(:resource, name: 'Other organization resource', author: author, organization: other_organization)
       unassigned_resource = create(:resource, name: 'Unassigned resource', author: author)
       sign_in(admin)
 
@@ -135,6 +133,16 @@ RSpec.describe 'Admin::Resources', type: :request do
 
       expect(response).to redirect_to(root_path)
     end
+
+    it 'does not allow non-admin users to create resources without an organization' do
+      user = create(:user, email: 'global-resource-create-denied@example.com', password: 'password123')
+      sign_in(user)
+
+      expect do
+        post admin_resources_path, params: { resource: { name: 'Unowned resource' } }
+      end.not_to change(Resource, :count)
+      expect(response).to redirect_to(root_path)
+    end
   end
 
   describe 'organization resource management' do
@@ -143,9 +151,8 @@ RSpec.describe 'Admin::Resources', type: :request do
       member = create(:user, email: 'member-resource-user@example.com', password: 'password123')
       organization.org_users.create!(user: member)
       other_owner = create(:user, email: 'member-resource-other@example.com')
-      own_draft = create(:resource, name: 'Member organization draft', author: member.authors.first)
-      other_archived = create(:resource, name: 'Other archived organization resource', author: other_owner.authors.first, status: :archived)
-      organization.resources << [ own_draft, other_archived ]
+      own_draft = create(:resource, name: 'Member organization draft', author: member.authors.first, organization: organization)
+      other_archived = create(:resource, name: 'Other archived organization resource', author: other_owner.authors.first, status: :archived, organization: organization)
       sign_in(member)
 
       get organization_admin_resources_path(organization.slug)
@@ -170,8 +177,7 @@ RSpec.describe 'Admin::Resources', type: :request do
       org_admin = create(:user, email: 'org-admin-resource-user@example.com', password: 'password123')
       organization.org_users.create!(user: org_admin, admin: true)
       owner = create(:user, email: 'org-admin-resource-owner@example.com')
-      resource = create(:resource, author: owner.authors.first)
-      organization.resources << resource
+      resource = create(:resource, author: owner.authors.first, organization: organization)
       sign_in(org_admin)
 
       get edit_organization_admin_resource_path(organization.slug, resource)
@@ -210,8 +216,26 @@ RSpec.describe 'Admin::Resources', type: :request do
       resource = Resource.find_by!(name: 'Member-created resource')
       expect(response).to redirect_to(organization_admin_resources_path(organization.slug))
       expect(resource.author.user).to eq(member)
-      expect(resource.organizations).to contain_exactly(organization)
+      expect(resource.organization).to eq(organization)
       expect(resource.phases).to contain_exactly(org_phase)
+    end
+
+    it 'sets the current organization admin as publisher when publishing' do
+      organization = create(:organization, slug: 'resource-publisher-org')
+      org_admin = create(:user, email: 'resource-publisher-admin@example.com', password: 'password123')
+      organization.org_users.create!(user: org_admin, admin: true)
+      sign_in(org_admin)
+
+      expect do
+        post organization_admin_resources_path(organization.slug), params: {
+          resource: { name: 'Published by organization admin', status: 'published' }
+        }
+      end.to change(Resource, :count).by(1)
+
+      resource = Resource.find_by!(name: 'Published by organization admin')
+      expect(resource.organization).to eq(organization)
+      expect(resource.publisher).to eq(org_admin)
+      expect(resource.author.user).to eq(org_admin)
     end
 
     it 'denies resource management to users who are not organization members' do
