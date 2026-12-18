@@ -31,7 +31,7 @@ class Admin::AuthorsController < Admin::BaseController
     @resource_sort = %w[ name_asc name_desc updated_at_desc updated_at_asc ].include?(params[:resource_sort]) ? params[:resource_sort] : "name_asc"
     direction = @resource_sort.end_with?("_asc") ? :asc : :desc
     column = @resource_sort.start_with?("updated_at") ? :updated_at : :name
-    @resources = @author.resources.includes(:phases).order(column => direction, id: direction)
+    @resources = @author.resources.includes(:phases, :audience_types).order(column => direction, id: direction)
   end
 
   def new

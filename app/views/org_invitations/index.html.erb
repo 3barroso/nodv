@@ -1,0 +1,32 @@
+<section class="w-full space-y-6">
+  <header class="border-b border-slate-200 pb-5">
+    <h1 class="text-3xl font-bold text-slate-900">Invitations</h1>
+    <p class="mt-2 text-sm text-slate-600"><%= @organization.name %></p>
+  </header>
+
+  <section class="rounded-lg border border-slate-200 p-5" aria-label="Create invitation">
+    <h2 class="text-lg font-semibold text-slate-900">Invite a person</h2>
+    <%= form_with scope: :org_invitation, url: organization_invitations_path(@organization.slug), class: "mt-4 flex flex-wrap items-end gap-3" do |form| %>
+      <div class="min-w-64 flex-1">
+        <%= form.label :email, class: "field-label mb-1" %>
+        <%= form.email_field :email, required: true, class: "field-control" %>
+      </div>
+      <%= form.submit "Create invite link", class: "button-primary" %>
+    <% end %>
+  </section>
+
+  <ul class="divide-y divide-slate-200">
+    <% @invitations.each do |invitation| %>
+      <li class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div>
+          <p class="font-medium text-slate-900"><%= invitation.email %></p>
+          <p class="mt-1 text-sm text-slate-500"><%= invitation.accepted_at ? "Accepted" : invitation.revoked_at ? "Revoked" : invitation.expires_at.past? ? "Expired" : "Pending" %></p>
+          <% if invitation.usable? %><p class="mt-1 break-all text-sm text-blue-700"><%= org_invitation_url(invitation.token) %></p><% end %>
+        </div>
+        <% if invitation.usable? %>
+          <%= button_to "Revoke", invitation_path(invitation), method: :delete, class: "button-secondary" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

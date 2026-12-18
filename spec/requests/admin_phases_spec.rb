@@ -131,5 +131,22 @@ RSpec.describe 'Admin::Phases', type: :request do
 
       expect(response).to have_http_status(:ok)
     end
+
+    it 'allows only admins to create public phases' do
+      user = create(:user, email: 'phase-creator@example.com', password: 'password123')
+      post session_path, params: { email: user.email, password: 'password123' }
+
+      expect do
+        post admin_phases_path, params: { phase: { name: 'Unauthorized Public Phase' } }
+      end.not_to change(Phase, :count)
+      expect(response).to redirect_to(root_path)
+
+      admin = create(:user, admin: true, email: 'public-phase-admin@example.com', password: 'password123')
+      post session_path, params: { email: admin.email, password: 'password123' }
+      expect do
+        post admin_phases_path, params: { phase: { name: 'Authorized Public Phase' } }
+      end.to change(Phase, :count).by(1)
+      expect(Phase.find_by!(name: 'Authorized Public Phase').organization_id).to be_nil
+    end
   end
 end

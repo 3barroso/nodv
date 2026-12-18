@@ -1,0 +1,54 @@
+<div class="w-full space-y-8">
+  <section class="surface-panel">
+    <h1 class="text-3xl font-bold text-slate-900">Create an organization</h1>
+    <p class="mt-2 text-sm text-slate-600">A default set of organization phases and sub-phases will be added automatically.</p>
+  </section>
+
+  <section class="surface-panel">
+    <%= form_with model: [ :admin, @organization ], class: "space-y-6" do |form| %>
+      <% if @organization.errors.any? %>
+        <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <h2 class="font-semibold"><%= pluralize(@organization.errors.count, "error") %> prevented this organization from being saved:</h2>
+          <ul class="mt-2 list-disc pl-5">
+            <% @organization.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :name, class: "field-label", for: "admin_organization_name" %>
+        <%= form.text_field :name, id: "admin_organization_name", required: true, class: "field-control" %>
+      </div>
+
+      <div>
+        <%= form.label :slug, class: "field-label", for: "admin_organization_slug" %>
+        <%= form.text_field :slug, id: "admin_organization_slug", required: true, class: "field-control" %>
+      </div>
+
+      <div>
+        <%= form.label :summary, class: "field-label", for: "admin_organization_summary" %>
+        <%= form.text_area :summary, id: "admin_organization_summary", rows: 3, class: "field-control" %>
+      </div>
+
+      <div class="flex items-start gap-3">
+        <%= form.check_box :publicly_joinable, class: "form-checkbox mt-1" %>
+        <div>
+          <%= form.label :publicly_joinable, class: "field-label" %>
+          <p class="text-sm text-slate-500">Allow visitors to submit a request to join this organization.</p>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :description, class: "field-label", for: "admin_organization_description" %>
+        <%= form.lexxy_rich_text_area :description, value: @organization.markdown_content, id: "admin_organization_description", rows: 18, class: "field-control" %>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <%= form.submit "Create organization", class: "button-primary" %>
+        <%= link_to "Cancel", last_request_page(admin_organizations_path), class: "button-secondary" %>
+      </div>
+    <% end %>
+  </section>
+</div>

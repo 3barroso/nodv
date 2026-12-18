@@ -2,37 +2,41 @@ require 'rails_helper'
 
 RSpec.describe Author, type: :model do
   describe 'creation restrictions' do
-    it 'prevents unapproved users from creating more than one author' do
-      user = create(:user)
-      # after_create should create a default author
-      expect(user.authors.count).to eq(1)
+    let(:user) { create(:user, email: 'author-restriction@example.com') }
 
-      second = user.authors.build(pen_name: 'Second Author')
-      expect(second.save).to be false
-      expect(second.errors[:base]).to include("You must have an approved account to create more than one author")
+    context 'when the user is unapproved' do
+      it 'prevents creating another author' do
+        second_author = user.authors.build(pen_name: 'Second Author')
+
+        expect(user.authors.count).to eq(1)
+        expect(second_author.save).to be(false)
+        expect(second_author.errors[:base]).to include('You must have an approved account to create more than one author')
+      end
     end
 
-    it 'allows approved users to create multiple authors' do
-      user = create(:user)
-      create(:user_request, created_user: user, submitted: true, reviewed: true, approved: true)
-      expect(user.approved_user_request?).to be true
+    context 'when the user is approved' do
+      before do
+        create(:user_request, created_user: user, submitted: true, reviewed: true, approved: true)
+      end
 
-      # default author exists
-      expect(user.authors.count).to eq(1)
+      it 'allows creating another author' do
+        second_author = user.authors.build(pen_name: 'Second Author')
 
-      second = user.authors.build(pen_name: 'Second Author')
-      expect(second.save).to be true
-      expect(user.authors.count).to eq(2)
+        expect(user.approved_user_request?).to be(true)
+        expect(second_author.save).to be(true)
+        expect(user.authors.count).to eq(2)
+      end
     end
 
-    it 'allows admin users to create multiple authors' do
-      admin = create(:user, admin: true)
-      # default author created
-      expect(admin.authors.count).to eq(1)
+    context 'when the user is an admin' do
+      let(:user) { create(:user, email: 'author-admin@example.com', admin: true) }
 
-      second = admin.authors.build(pen_name: 'Admin Second')
-      expect(second.save).to be true
-      expect(admin.authors.count).to eq(2)
+      it 'allows creating another author without an approval request' do
+        second_author = user.authors.build(pen_name: 'Admin Second')
+
+        expect(second_author.save).to be(true)
+        expect(user.authors.count).to eq(2)
+      end
     end
   end
 end

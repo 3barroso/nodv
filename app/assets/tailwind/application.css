@@ -8,15 +8,19 @@
 	}
 
 	.field-control {
-		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
+	}
+
+	.file-control {
+		@apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.filter-control {
-		@apply block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.form-checkbox {
-		@apply size-4 rounded border-slate-300 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply size-4 rounded border-slate-300 accent-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.surface-panel {
@@ -24,18 +28,88 @@
 	}
 
 	.button-primary {
-		@apply inline-flex items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply inline-flex items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2;
 	}
 
 	.button-secondary {
-		@apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+		@apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2;
+	}
+
+	.phase-title {
+		color: var(--phase-heading-color);
+	}
+
+	.phase-disclosure-button {
+		border-color: var(--phase-resource-border-color);
+		color: var(--phase-heading-color);
+	}
+
+	.phase-disclosure-button:hover {
+		border-color: var(--phase-resource-border-hover-color);
+	}
+
+	.phase-resource-card {
+		border: 1px solid var(--phase-resource-border-color);
+	}
+
+	.phase-resource-card:hover {
+		border-color: var(--phase-resource-border-hover-color);
 	}
 }
 
 :root {
-  --navigation-purple: #d58be2;
-	--navigation-purple-hover: #b866cf;
-	--navigation-ink: #32174b;
+  --navigation-purple: #CC99FF;
+	--navigation-purple-hover: #CC66FF;
+	--navigation-ink: #000000;
+	--link-hover-color: #8b00d3;
+	--control-hover-color: #cd6aff;
+	--phase-heading-color: #8b00d1;
+	--phase-resource-border-color: #e9d5ff;
+	--phase-resource-border-hover-color: #8b00d3;
+}
+
+:focus-visible {
+	outline-color: var(--link-hover-color);
+}
+
+a:hover:not(.button-primary):not(.button-secondary):not(.phase-resource-card):not(.site-navigation a):not(.org-navigation a) {
+	color: var(--link-hover-color);
+	border-color: var(--control-hover-color);
+}
+
+a:focus-visible:not(.button-primary):not(.button-secondary):not(.site-navigation a):not(.org-navigation a) {
+	color: var(--link-hover-color);
+	outline: 2px solid var(--link-hover-color);
+	outline-offset: 2px;
+}
+
+.field-control:hover,
+.filter-control:hover {
+	border-color: var(--control-hover-color);
+}
+
+.file-control::file-selector-button {
+	margin-right: 0.75rem;
+	padding: 0.4rem 0.75rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 0.375rem;
+	background-color: #ffffff;
+	color: #1e293b;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.file-control:hover::file-selector-button {
+	border-color: var(--control-hover-color);
+	background-color: #f8fafc;
+}
+
+.field-control:focus-visible,
+.filter-control:focus-visible {
+	color: var(--link-hover-color);
+	outline-color: var(--link-hover-color);
 }
 
 .site-navigation {
@@ -50,11 +124,35 @@
 	background-color: var(--navigation-purple);
 }
 
+.org-navigation {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.2rem;
+	width: 100%;
+	margin: 0;
+	padding: 0.3rem;
+	border-radius: 0;
+	background-color: var(--navigation-purple-hover);
+}
+
 .site-navigation a {
 	display: inline-flex;
 	align-items: center;
 	min-height: 2.75rem;
 	padding: 0.65rem 1rem;
+	border-radius: 0.35rem;
+	color: var(--navigation-ink);
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.org-navigation a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.25rem;
+	padding: 0.45rem 0.75rem;
 	border-radius: 0.35rem;
 	color: var(--navigation-ink);
 	font-weight: 600;
@@ -68,8 +166,20 @@
 	color: var(--navigation-ink);
 }
 
+.org-navigation a:hover,
+.org-navigation a:focus-visible {
+	background-color: var(--navigation-purple);
+	color: var(--navigation-ink);
+}
+
+
 .site-navigation a:focus-visible {
-	outline: 2px solid var(--navigation-ink);
+	outline: 2px solid var(--link-hover-color);
+	outline-offset: 2px;
+}
+
+.org-navigation a:focus-visible {
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 
@@ -80,7 +190,7 @@
 	width: 100%;
 	padding: 0.4rem 1.5rem;
 	background-color: #98e28b;
-	color: #000000;
+	color: var(--navigation-ink);
 }
 
 .support-banner p {
@@ -89,7 +199,7 @@
 }
 
 .support-banner a {
-	color: #000000;
+	color: var(--navigation-ink);
 	font-weight: 700;
 	text-decoration: underline;
 	text-underline-offset: 0.15em;
@@ -105,7 +215,7 @@
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: #000000;
+	color: var(--navigation-ink);
 	font-size: 1.5rem;
 	line-height: 1;
 }
@@ -116,7 +226,7 @@
 }
 
 .support-banner-dismiss:focus-visible {
-	outline: 2px solid #000000;
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 
@@ -149,7 +259,7 @@
 	transform: translateY(-2px);
 	background: #d92e4d;
 	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
-	outline: 2px solid #ffffff;
+	outline: 2px solid var(--link-hover-color);
 	outline-offset: 2px;
 }
 

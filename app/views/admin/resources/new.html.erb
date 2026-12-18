@@ -7,6 +7,6 @@
   </section>
 
   <section class="surface-panel">
-    <%= render "form", resource: @resource, authors: @authors, phases: @phases, associated_phases: @associated_phases, audience_types: @audience_types, submit_label: "Create resource", cancel_path: last_request_page(admin_resources_path) %>
+    <%= render "form", resource: @resource, authors: @authors, phases: @phases, associated_phases: @associated_phases, audience_types: @audience_types, submit_label: "Create resource", cancel_path: @resource_cancel_path, form_url: @resource_form_url, organization: @organization %>
   </section>
 </div>

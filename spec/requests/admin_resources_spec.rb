@@ -72,6 +72,10 @@ RSpec.describe 'Admin::Resources', type: :request do
       published_resource = create(:resource, name: 'Published resource', author: other_owner.authors.first, status: :published)
       own_draft = create(:resource, name: 'Owner draft', author: owner.authors.first, status: :draft)
       other_draft = create(:resource, name: 'Other private draft', author: other_owner.authors.first, status: :draft)
+      first_organization = create(:organization)
+      second_organization = create(:organization)
+      first_organization.resources << published_resource
+      second_organization.resources << own_draft
       sign_in(owner)
 
       get admin_resources_path
@@ -93,15 +97,32 @@ RSpec.describe 'Admin::Resources', type: :request do
       expect(response.body).to include(new_admin_resource_path)
     end
 
-    it 'limits an unauthenticated index to published resources' do
-      owner = create(:user, email: 'anonymous-resource-index-owner@example.com')
-      published_resource = create(:resource, name: 'Public resource', author: owner.authors.first, status: :published)
-      private_resource = create(:resource, name: 'Private resource', author: owner.authors.first, status: :draft)
+    it 'allows global admins to filter all resources by organization' do
+      admin = create(:user, admin: true, email: 'resource-org-filter-admin@example.com', password: 'password123')
+      organization = create(:organization)
+      other_organization = create(:organization)
+      author = create(:user, email: 'resource-org-filter-author@example.com').authors.first
+      scoped_resource = create(:resource, name: 'Scoped organization resource', author: author, organization: organization)
+      other_resource = create(:resource, name: 'Other organization resource', author: author, organization: other_organization)
+      unassigned_resource = create(:resource, name: 'Unassigned resource', author: author)
+      sign_in(admin)
 
       get admin_resources_path
 
+      expect(response.body).to include(scoped_resource.name, other_resource.name, unassigned_resource.name)
+
+      get admin_resources_path, params: { organization_id: organization.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(scoped_resource.name, 'Organization')
+      expect(response.body).not_to include(other_resource.name)
+      expect(Nokogiri::HTML(response.body).at_css('#organization_id option[selected]')['value']).to eq(organization.id.to_s)
+    end
+
+    it 'redirects unauthenticated visitors to sign in before showing the index' do
+      get admin_resources_path
+
       expect(response).to redirect_to(new_session_path)
-      expect(response.body).not_to include(published_resource.name, private_resource.name)
     end
 
     it 'requires admin access to create a resource' do
@@ -111,6 +132,121 @@ RSpec.describe 'Admin::Resources', type: :request do
       get new_admin_resource_path
 
       expect(response).to redirect_to(root_path)
+    end
+
+    it 'does not allow non-admin users to create resources without an organization' do
+      user = create(:user, email: 'global-resource-create-denied@example.com', password: 'password123')
+      sign_in(user)
+
+      expect do
+        post admin_resources_path, params: { resource: { name: 'Unowned resource' } }
+      end.not_to change(Resource, :count)
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
+  describe 'organization resource management' do
+    it 'shows all organization resources to members but only offers editing their own' do
+      organization = create(:organization, slug: 'member-resource-org')
+      member = create(:user, email: 'member-resource-user@example.com', password: 'password123')
+      organization.org_users.create!(user: member)
+      other_owner = create(:user, email: 'member-resource-other@example.com')
+      own_draft = create(:resource, name: 'Member organization draft', author: member.authors.first, organization: organization)
+      other_archived = create(:resource, name: 'Other archived organization resource', author: other_owner.authors.first, status: :archived, organization: organization)
+      sign_in(member)
+
+      get organization_admin_resources_path(organization.slug)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(own_draft.name, other_archived.name, new_organization_admin_resource_path(organization.slug))
+      expect(response.body).to include(edit_organization_admin_resource_path(organization.slug, own_draft))
+      expect(response.body).not_to include(edit_organization_admin_resource_path(organization.slug, other_archived))
+
+      get edit_organization_admin_resource_path(organization.slug, own_draft)
+
+      expect(response).to have_http_status(:ok)
+
+      get edit_organization_admin_resource_path(organization.slug, other_archived)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq('Access Denied.')
+    end
+
+    it 'allows organization admins to edit any resource linked to their organization' do
+      organization = create(:organization, slug: 'org-admin-resource-org')
+      org_admin = create(:user, email: 'org-admin-resource-user@example.com', password: 'password123')
+      organization.org_users.create!(user: org_admin, admin: true)
+      owner = create(:user, email: 'org-admin-resource-owner@example.com')
+      resource = create(:resource, author: owner.authors.first, organization: organization)
+      sign_in(org_admin)
+
+      get edit_organization_admin_resource_path(organization.slug, resource)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Edit resource', resource.name)
+
+      patch organization_admin_resource_path(organization.slug, resource), params: {
+        resource: { name: 'Updated by organization admin' }
+      }
+
+      expect(response).to redirect_to(resource_path(resource))
+      expect(resource.reload.name).to eq('Updated by organization admin')
+    end
+
+    it 'lets a member create an organization resource without changing author or assigning foreign phases' do
+      organization = create(:organization, slug: 'resource-create-org')
+      member = create(:user, email: 'resource-create-member@example.com', password: 'password123')
+      organization.org_users.create!(user: member)
+      org_phase = create(:phase, name: 'Organization phase', organization: organization)
+      other_organization = create(:organization)
+      foreign_phase = create(:phase, name: 'Foreign phase', organization: other_organization)
+      other_author = create(:user, email: 'resource-create-other-author@example.com').authors.first
+      sign_in(member)
+
+      expect do
+        post organization_admin_resources_path(organization.slug), params: {
+          resource: {
+            name: 'Member-created resource',
+            author_id: other_author.id,
+            phase_ids: [ org_phase.id, foreign_phase.id ]
+          }
+        }
+      end.to change(Resource, :count).by(1)
+
+      resource = Resource.find_by!(name: 'Member-created resource')
+      expect(response).to redirect_to(organization_admin_resources_path(organization.slug))
+      expect(resource.author.user).to eq(member)
+      expect(resource.organization).to eq(organization)
+      expect(resource.phases).to contain_exactly(org_phase)
+    end
+
+    it 'sets the current organization admin as publisher when publishing' do
+      organization = create(:organization, slug: 'resource-publisher-org')
+      org_admin = create(:user, email: 'resource-publisher-admin@example.com', password: 'password123')
+      organization.org_users.create!(user: org_admin, admin: true)
+      sign_in(org_admin)
+
+      expect do
+        post organization_admin_resources_path(organization.slug), params: {
+          resource: { name: 'Published by organization admin', status: 'published' }
+        }
+      end.to change(Resource, :count).by(1)
+
+      resource = Resource.find_by!(name: 'Published by organization admin')
+      expect(resource.organization).to eq(organization)
+      expect(resource.publisher).to eq(org_admin)
+      expect(resource.author.user).to eq(org_admin)
+    end
+
+    it 'denies resource management to users who are not organization members' do
+      organization = create(:organization, slug: 'private-resource-org')
+      user = create(:user, email: 'resource-nonmember@example.com', password: 'password123')
+      sign_in(user)
+
+      get organization_admin_resources_path(organization.slug)
+
+      expect(response).to redirect_to(organization_root_path(organization.slug))
+      expect(flash[:alert]).to eq('Access denied.')
     end
   end
 
@@ -154,7 +290,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         patch admin_resource_path(resource), params: { resource: { pdf: upload } }
       end
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.pdf).to be_attached
       expect(resource.pdf.filename.to_s).to eq('resource.pdf')
     end
@@ -171,7 +307,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         resource: { phase_ids: [ new_phase.id ] }
       }
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.phases).to contain_exactly(new_phase)
     end
 
@@ -188,7 +324,7 @@ RSpec.describe 'Admin::Resources', type: :request do
         resource: { audience_type_ids: audience_types.map(&:id) }
       }
 
-      expect(response).to redirect_to(admin_resources_path)
+      expect(response).to redirect_to(resource_path(resource))
       expect(resource.reload.audience_types).to match_array(audience_types)
     end
   end

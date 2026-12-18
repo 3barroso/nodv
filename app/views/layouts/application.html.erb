@@ -27,11 +27,14 @@
       <%= link_to "Home", root_path %>
       <%= link_to "Phases", phases_path %>
       <%= link_to "Resources", resources_path %>
+      <%= link_to "Organizations", organizations_path %>
       <% if authenticated? %>
         <%= link_to "Resources (admin)", admin_resources_path %>
-        <%= link_to "Phases (admin)", admin_phases_path %>
+        <% if current_user.admin? %>
+          <%= link_to "Phases (admin)", admin_phases_path %>
+          <%= link_to "Users", admin_users_path, if: current_user.admin? %>
+        <% end %>
         <%= link_to "Profile", admin_user_path(current_user.id) %>
-        <%= link_to "Users", admin_users_path, if: current_user.admin? %>
         <%= link_to "Log Out", session_path, method: :delete, data: { turbo_method: :delete }  %>
       <% else %>
           <%= link_to "Login", new_session_path %>
@@ -41,18 +44,22 @@
         <button
           type="button"
           class="site-exit-button"
-          aria-label="Leave this site quickly"
-          title="Click to leave this site quickly, or press Esc twice."
+          aria-label="Close this site quickly"
+          title="Click to close this site quickly, or press Esc twice."
           data-action="click->site-exit#exitSite"
         >
           <span class="site-exit-flag" aria-hidden="true">✕</span>
         </button>
 
         <span class="site-exit-tooltip">
-          Click to leave this site quickly.<br>Press Esc twice to close.
+          Click to close this site quickly.<br>Press Esc twice to close.
         </span>
       </div>
     </nav>
+
+    <% if @organization&.persisted? %>
+      <%= render "layouts/organization_navigation", organization: @organization %>
+    <% end %>
 
     <aside class="support-banner" role="note" aria-label="Emergency support" data-controller="banner-dismiss">
       <button type="button" class="support-banner-dismiss" aria-label="Dismiss emergency support notice" data-action="banner-dismiss#dismiss">

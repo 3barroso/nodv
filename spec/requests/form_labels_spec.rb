@@ -15,8 +15,9 @@ RSpec.describe 'Form labels', type: :request do
     expect_labels_to_target_controls
   end
 
-  it 'associates labels with controls on the access request form' do
-    get new_user_request_path
+  it 'associates labels with controls on the organization join request form' do
+    organization = create(:organization)
+    get join_organization_path(organization.slug)
 
     expect(response).to have_http_status(:ok)
     expect_labels_to_target_controls
